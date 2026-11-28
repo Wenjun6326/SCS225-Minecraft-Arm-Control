@@ -42,4 +42,17 @@ public final class ControlMath {
         double counts = deltaDegrees * countsPerDegree * gain;
         return invert ? -counts : counts;
     }
+
+    /**
+     * 把 current 朝 desired 移动最多 maxStep，并夹在 [min,max] 内。
+     * 所有关节共用这个限速函数，保证整臂一起平滑移动，不会单个关节突然甩过去。
+     */
+    public static double approach(double current, double desired, double maxStep, int min, int max) {
+        double target = Math.max(min, Math.min(max, desired));
+        double diff = target - current;
+        if (Math.abs(diff) <= maxStep) {
+            return target;
+        }
+        return current + Math.signum(diff) * maxStep;
+    }
 }

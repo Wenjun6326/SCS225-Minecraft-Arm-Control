@@ -13,6 +13,8 @@ public final class ProtocolTest {
         testFrames();
         testMapping();
         testWrap();
+        testApproach();
+        testHomingConvergence();
         testConfigSafety();
         System.out.println("ProtocolTest: " + passed + " checks passed.");
     }
@@ -59,6 +61,23 @@ public final class ProtocolTest {
         checkFloat(0.0f, ControlMath.wrapDegrees(360.0f));
     }
 
+    private static void testApproach() {
+        // 限速靠近，并夹在限位内。
+        checkDouble(4.0, ControlMath.approach(0, 10, 4, 0, 100));
+        checkDouble(10.0, ControlMath.approach(9, 10, 4, 0, 100));
+        checkDouble(100.0, ControlMath.approach(95, 200, 10, 0, 100));
+        checkDouble(20.0, ControlMath.approach(30, -50, 10, 20, 100));
+    }
+
+    private static void testHomingConvergence() {
+        // 最大允许回位距离 260 counts，按 2 counts/tick 必须在默认 200 tick 内到位。
+        double value = 512 - 260;
+        for (int i = 0; i < 200; i++) {
+            value = ControlMath.approach(value, 512, 2, 200, 823);
+        }
+        checkDouble(512.0, value);
+    }
+
     private static void testConfigSafety() {
         // 旧版 0-1023 / speed 800 的配置必须迁移到安全默认值。
         ArmConfig old = new ArmConfig();
@@ -70,7 +89,7 @@ public final class ProtocolTest {
         check(200, old.minPosition);
         check(823, old.maxPosition);
         check(500, old.speed);
-        check(2, old.configVersion);
+        check(3, old.configVersion);
 
         // 限位跨度太小时，围绕中心扩到至少 20 counts，而不是重置成满行程。
         ArmConfig narrow = new ArmConfig();
@@ -86,16 +105,33 @@ public final class ProtocolTest {
         zeroSpeed.validate();
         check(30, zeroSpeed.speed);
 
-        // 走路联动：默认 1/2 号启用、3 号禁用；与视角 ID 冲突时自动禁用。
+        // 整臂：默认 1/2/3/4/5/6 全部启用；与顶端 ID 冲突时自动禁用。
         ArmConfig motion = new ArmConfig();
         check(1, motion.baseServoId);
         check(2, motion.extendServoId);
-        check(0, motion.elbowServoId);
-        motion.baseServoId = 6; // 与视角舵机冲突
+        check(3, motion.elbowServoId);
+        check(4, motion.wristPitchServoId);
+        check(5, motion.wristRollServoId);
+        check(6, motion.servoId);
+        check(6, motion.homePositions.length);
+        check(512, motion.homePositions[0]);
+        motion.baseServoId = 6; // 与顶端舵机冲突
         motion.motionStepCounts = 0;
         motion.validate();
         check(0, motion.baseServoId);
         check(1, motion.motionStepCounts);
+
+        // 1.0Beta 的 v2 配置：肘部禁用、旧方向/步长，升级到 v3 后应纳入整臂。
+        ArmConfig v2 = new ArmConfig();
+        v2.configVersion = 2;
+        v2.elbowServoId = 0;
+        v2.elbowDirection = -1;
+        v2.motionStepCounts = 5;
+        v2.validate();
+        check(3, v2.elbowServoId);
+        check(1, v2.elbowDirection);
+        check(3, v2.motionStepCounts);
+        check(3, v2.configVersion);
     }
 
     private static void assertHex(String expected, byte[] actual) {

@@ -22,28 +22,26 @@ public final class ArmConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String FILE_NAME = "scs225_arm.json";
 
-    /** 配置版本，用于把旧版 0–1023 满行程配置迁移到安全默认值。 */
-    public int configVersion = 2;
+    /** 配置版本，用于把旧版配置迁移到整臂/安全默认值。 */
+    public int configVersion = 3;
 
     /** "AUTO" 表示自动扫描串口；也可以写 "COM5" / "/dev/ttyUSB0"。 */
     public String port = "AUTO";
     /** SCS225 默认 1,000,000。 */
     public int baudRate = 1_000_000;
-    /** 机械臂最顶端的 6 号舵机。 */
+    /** 最顶端舵机 ID（默认 6 号）。 */
     public int servoId = 6;
 
     /** true：必须按住 Ctrl 再按绑定的 G 键；false：单按 G 即可。 */
     public boolean requireCtrl = true;
-    /** "yaw"（左右转头）或 "pitch"（上下看）。 */
-    public String axis = "yaw";
-    /** 灵敏度倍率；1.0 表示视角转 1°，舵机也按 countsPerDegree 转 1°。 */
+    /** 整臂姿态的灵敏度倍率；1.0 为默认。 */
     public double gain = 1.0;
-    /** SCS225：1023 个计数 / 约 300° = 3.41 counts/度。 */
-    public double countsPerDegree = 1023.0 / 300.0;
-    /** 方向反了就把这里改成 true。 */
+    /** 视角左右方向反了就改成 true。 */
     public boolean invert = false;
+    /** 视角上下方向反了就改成 true。 */
+    public boolean pitchInvert = false;
 
-    /** 软件限位（防止撞机械限位）。默认 200–823 约 ±90°，第一次使用请按实际行程改小。 */
+    /** 6 号顶端舵机的软件限位。默认 200–823 约 ±90°，第一次使用请按实际行程改小。 */
     public int minPosition = 200;
     public int maxPosition = 823;
     /** 舵机速度 30-3000；越小越慢、越稳。默认 500，第一次建议 300–500。
@@ -56,32 +54,62 @@ public final class ArmConfig {
 
     /** 单个 tick 视角变化超过该角度就认为是传送/重生等突变，立即停止控制。 */
     public int maxViewJumpDegrees = 45;
-    /** 一直朝限位方向硬转多少 tick 后自动停止（20 tick = 1 秒）。 */
-    public int limitHoldStopTicks = 20;
 
     /** 连接时是否自动打开扭矩（舵机才能受控保持）。 */
     public boolean enableTorque = true;
     /** 是否在物品栏上方显示当前目标位置。 */
     public boolean showActionBar = true;
 
-    // ---- 走路联动（W/S 前伸、A/D 左右转）----
-    /** 总开关；关掉后仍保留 Ctrl+G 视角控制 6 号舵机。 */
-    public boolean enableWalkControl = true;
-    /** 1 号舵机：底座左右转。填 0 可禁用。 */
+    // ---- 整臂关节 ID（0 = 禁用）----
+    /** 底座左右转。 */
     public int baseServoId = 1;
-    /** 2 号舵机：肩部前伸。填 0 可禁用。 */
+    /** 肩部俯仰/前伸。 */
     public int extendServoId = 2;
-    /** 3 号舵机：肘部。默认 0（禁用）；如果你的机械臂肘部要配合前伸，改成 3。 */
-    public int elbowServoId = 0;
-    /** 走路联动关节的通用安全限位（会同时用于 1/2/3 号舵机）。 */
+    /** 肘部俯仰。 */
+    public int elbowServoId = 3;
+    /** 腕部俯仰。 */
+    public int wristPitchServoId = 4;
+    /** 腕部旋转。 */
+    public int wristRollServoId = 5;
+
+    /** 1–5 号整臂关节的通用安全限位。 */
     public int motionMinPosition = 200;
     public int motionMaxPosition = 823;
-    /** 每 tick 走多少 counts（20 tick = 1 秒）。默认 5，约 100 counts/秒。 */
-    public int motionStepCounts = 5;
+    /** W/S/A/D 每个 tick 改变多少 counts 的伸展/转向偏移。 */
+    public int motionStepCounts = 3;
     /** 方向 ±1；装反了就改符号。 */
     public int baseDirection = 1;
     public int extendDirection = 1;
-    public int elbowDirection = -1;
+    public int elbowDirection = 1;
+
+    // ---- 整臂姿态（视角 -> 所有关节）----
+    /** 视角左右最多累计多少度（超过后底座停在限位，不会无限转）。 */
+    public int maxYawOffsetDegrees = 90;
+    /** 视角上下最多累计多少度。 */
+    public int maxPitchOffsetDegrees = 45;
+    /** W/S 伸展偏移的最大 counts。 */
+    public int maxReachOffset = 150;
+    /** A/D 转向偏移的最大 counts。 */
+    public int maxTurnOffset = 80;
+    /** 每个 tick 所有关节向目标姿态最多移动多少 counts（限速，防甩）。 */
+    public int poseStepCounts = 4;
+
+    // ---- 初始角度 / 回位 ----
+    /** 1–6 号舵机的初始角度，索引 0 = ID1，索引 5 = ID6。 */
+    public int[] homePositions = {512, 512, 512, 512, 512, 512};
+    /** 开始控制时是否先缓慢回到初始角度。 */
+    public boolean homingEnabled = true;
+    /** 回位时每个 tick 移动多少 counts。 */
+    public int homingStepCounts = 2;
+    /** 距离初始角度多少 counts 内算到位。 */
+    public int homingTolerance = 10;
+    /** 当前位置离初始角度超过多少 counts 就拒绝自动回位（先手动摆近）。 */
+    public int homingMaxTravel = 260;
+    /** 回位超时 tick（20 tick = 1 秒）。 */
+    public int homingTimeoutTicks = 200;
+
+    /** 总开关；关掉后 W/S/A/D 不再改变伸展/转向偏移。 */
+    public boolean enableWalkControl = true;
 
     public boolean isAutoPort() {
         return port == null || port.isBlank() || "AUTO".equalsIgnoreCase(port.trim());
@@ -137,6 +165,19 @@ public final class ArmConfig {
             }
             configVersion = 2;
         }
+        if (configVersion < 3) {
+            // v2 的走路联动默认禁用肘部；整臂模式默认把 3/4/5 号都纳入。
+            if (elbowServoId == 0) {
+                elbowServoId = 3;
+            }
+            if (elbowDirection == -1) {
+                elbowDirection = 1;
+            }
+            if (motionStepCounts == 5) {
+                motionStepCounts = 3;
+            }
+            configVersion = 3;
+        }
         if (port == null) {
             port = "AUTO";
         }
@@ -150,13 +191,8 @@ public final class ArmConfig {
         if (baudRate < 9600 || baudRate > 4_000_000) {
             baudRate = 1_000_000;
         }
-        if (axis == null || !"pitch".equalsIgnoreCase(axis.trim())) {
-            axis = "yaw";
-        } else {
-            axis = "pitch";
-        }
-        gain = clamp(gain, 0.05, 10.0);
-        countsPerDegree = clamp(countsPerDegree, 0.05, 100.0);
+
+        gain = clamp(gain, 0.2, 3.0);
         minPosition = clamp(minPosition, 0, 1023);
         maxPosition = clamp(maxPosition, 0, 1023);
         if (minPosition > maxPosition) {
@@ -173,23 +209,36 @@ public final class ArmConfig {
         deadband = clamp(deadband, 0, 100);
         sendIntervalMs = clamp(sendIntervalMs, 10, 1000);
         maxViewJumpDegrees = clamp(maxViewJumpDegrees, 10, 180);
-        limitHoldStopTicks = clamp(limitHoldStopTicks, 10, 400);
 
         baseServoId = validMotionId(baseServoId);
         extendServoId = validMotionId(extendServoId);
         elbowServoId = validMotionId(elbowServoId);
+        wristPitchServoId = validMotionId(wristPitchServoId);
+        wristRollServoId = validMotionId(wristRollServoId);
+
         // 同一 ID 不能被两个角色同时写不同目标，否则会互相打架。
         if (baseServoId > 0 && baseServoId == servoId) {
-            Scs225ArmMod.LOGGER.warn("[SCS225] baseServoId 与视角舵机 ID {} 重复，已禁用底座联动", servoId);
+            Scs225ArmMod.LOGGER.warn("[SCS225] baseServoId 与顶端舵机 ID {} 重复，已禁用底座", servoId);
             baseServoId = 0;
         }
         if (extendServoId > 0 && (extendServoId == servoId || extendServoId == baseServoId)) {
-            Scs225ArmMod.LOGGER.warn("[SCS225] extendServoId 与已有舵机重复，已禁用前伸联动");
+            Scs225ArmMod.LOGGER.warn("[SCS225] extendServoId 与已有舵机重复，已禁用肩部");
             extendServoId = 0;
         }
         if (elbowServoId > 0 && (elbowServoId == servoId || elbowServoId == baseServoId || elbowServoId == extendServoId)) {
-            Scs225ArmMod.LOGGER.warn("[SCS225] elbowServoId 与已有舵机重复，已禁用肘部联动");
+            Scs225ArmMod.LOGGER.warn("[SCS225] elbowServoId 与已有舵机重复，已禁用肘部");
             elbowServoId = 0;
+        }
+        if (wristPitchServoId > 0 && (wristPitchServoId == servoId || wristPitchServoId == baseServoId
+                || wristPitchServoId == extendServoId || wristPitchServoId == elbowServoId)) {
+            Scs225ArmMod.LOGGER.warn("[SCS225] wristPitchServoId 与已有舵机重复，已禁用腕部俯仰");
+            wristPitchServoId = 0;
+        }
+        if (wristRollServoId > 0 && (wristRollServoId == servoId || wristRollServoId == baseServoId
+                || wristRollServoId == extendServoId || wristRollServoId == elbowServoId
+                || wristRollServoId == wristPitchServoId)) {
+            Scs225ArmMod.LOGGER.warn("[SCS225] wristRollServoId 与已有舵机重复，已禁用腕部旋转");
+            wristRollServoId = 0;
         }
 
         motionMinPosition = clamp(motionMinPosition, 0, 1023);
@@ -208,6 +257,30 @@ public final class ArmConfig {
         baseDirection = baseDirection >= 0 ? 1 : -1;
         extendDirection = extendDirection >= 0 ? 1 : -1;
         elbowDirection = elbowDirection >= 0 ? 1 : -1;
+
+        maxYawOffsetDegrees = clamp(maxYawOffsetDegrees, 10, 150);
+        maxPitchOffsetDegrees = clamp(maxPitchOffsetDegrees, 5, 80);
+        maxReachOffset = clamp(maxReachOffset, 10, 400);
+        maxTurnOffset = clamp(maxTurnOffset, 10, 300);
+        poseStepCounts = clamp(poseStepCounts, 1, 20);
+
+        homingStepCounts = clamp(homingStepCounts, 1, 10);
+        homingTolerance = clamp(homingTolerance, 2, 50);
+        homingMaxTravel = clamp(homingMaxTravel, 20, 800);
+        homingTimeoutTicks = clamp(homingTimeoutTicks, 40, 1000);
+
+        if (homePositions == null || homePositions.length != 6) {
+            int[] fixed = new int[]{512, 512, 512, 512, 512, 512};
+            if (homePositions != null) {
+                for (int i = 0; i < Math.min(6, homePositions.length); i++) {
+                    fixed[i] = homePositions[i];
+                }
+            }
+            homePositions = fixed;
+        }
+        for (int i = 0; i < 6; i++) {
+            homePositions[i] = clamp(homePositions[i], 0, 1023);
+        }
     }
 
     private static int validMotionId(int id) {

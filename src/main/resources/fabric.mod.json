@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "scs225_arm",
-  "version": "1.0.0+26.1",
+  "version": "1.1.0+26.1",
   "name": "SCS225 Arm Controller",
-  "description": "用 Minecraft 视角控制 SCS225 机械臂最顶端的 6 号舵机。按 Ctrl+G 开始/停止，聊天栏会显示 [开始控制]。",
+  "description": "用 Minecraft 视角和 WASD 控制 SCS225 六轴机械臂：可配置初始角度、整臂协调姿态、限位/堵转保护。按 Ctrl+G 开始/停止。",
   "authors": [
     "Hyersay"
   ],
   "contact": {
-    "homepage": "https://github.com/liwlin/bambot",
-    "sources": "https://github.com/liwlin/bambot"
+    "homepage": "https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control",
+    "sources": "https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control"
   },
   "license": "MIT",
   "icon": "assets/scs225_arm/icon.png",

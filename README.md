@@ -2,9 +2,9 @@
 
 ![SCS225 Arm Controller](docs/icon.png)
 
-**版本：1.3 正式版**
+**版本：1.4 正式版**
 
-> GitHub 发布标签为 `v1.3`；jar 内部构建版本为 `1.3.0+26.1`（Minecraft 26.1 构建号）。
+> GitHub 发布标签为 `v1.4`；jar 内部构建版本为 `1.4.0+26.1`（Minecraft 26.1 构建号）。
 
 面向 **Minecraft 26.1 / Fabric** 的客户端模组：在游戏里按 **Ctrl+G** 开始控制，聊天栏出现 **`[开始控制]`**，机械臂先缓慢回到配置的**初始角度**，然后：
 
@@ -12,15 +12,15 @@
 - **鼠标上下看**：4 号腕俯仰主控，2 号肩、3 号肘少量辅助；
 - **W / S**：整条手臂前伸/后收，同时增加**抬升**分量，不再只往一个方向伸；
 - **A / D**：底座左右转；
-- **6 号夹子不参与控制**，不上扭矩、不回位、不发位置指令；
+- **6 号夹子**：破坏方块时合上，停止破坏后延时松开；合上 `451`、松开 `701`；
 - 再按一次 Ctrl+G 停止。
 
-> 默认关节布局：**1 号底座、2 号肩部、3 号肘部、4 号腕俯仰、5 号腕旋转、6 号夹子（不控）**。这些 ID、初始角度和方向都可以在配置里改。机械臂的供电、总线接线和各舵机 ID 需要事先配置好。
+> 默认关节布局：**1 号底座、2 号肩部、3 号肘部、4 号腕俯仰、5 号腕旋转、6 号夹子（开合）**。这些 ID、初始角度、夹子角度和方向都可以在配置里改。机械臂的供电、总线接线和各舵机 ID 需要事先配置好。
 
 ## 下载
 
-- 构建好的模组：[SCS225-ArmControl-1.3.0+26.1.jar](<dist/SCS225-ArmControl-1.3.0+26.1.jar>)
-- GitHub Release：[v1.3](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.3)
+- 构建好的模组：[SCS225-ArmControl-1.4.0+26.1.jar](<dist/SCS225-ArmControl-1.4.0+26.1.jar>)
+- GitHub Release：[v1.4](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.4)
 - 仓库：<https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control>
 - 源码：本仓库 `src/`，构建脚本 `build.ps1`
 
@@ -29,7 +29,7 @@
 构建产物同时发布到 GitHub Packages（Maven）：
 
 ```text
-com.scs225:scs225-arm:1.3.0
+com.scs225:scs225-arm:1.4.0
 ```
 
 仓库地址：
@@ -52,7 +52,7 @@ https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control
 | Fabric Loader | 0.19.3 或更高 |
 | Fabric API | 0.153.0+26.1.2（已安装） |
 | Java | 25 |
-| 舵机 | Feetech SCS225 兼容；默认 ID 1 底座、2 肩、3 肘、4 腕俯仰、5 腕旋转；6 号夹子不控制；1,000,000 波特率 |
+| 舵机 | Feetech SCS225 兼容；默认 ID 1 底座、2 肩、3 肘、4 腕俯仰、5 腕旋转、6 夹子（451 合 / 701 松）；1,000,000 波特率 |
 
 模组是**客户端模组**：服务器不需要安装，单人/多人服务器都能用（控制的是你电脑上的串口）。
 
@@ -63,7 +63,7 @@ https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control
 把桌面上的：
 
 ```text
-SCS225-ArmControl-1.3.0+26.1.jar
+SCS225-ArmControl-1.4.0+26.1.jar
 ```
 
 放进对应版本的 `mods` 文件夹。
@@ -97,7 +97,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 - 舵机电源：独立 6–8.4V（按 SCS225 规格），**不要**从 USB 转串口取电。
 - USB 转 TTL / URT-1 的 **GND 必须和舵机电源 GND 共地**。
 - 总线：舵机的 `TX/RX`（或 `D/R`）接到转接板的半双工总线端；多舵机并联，ID 不能重复。
-- 1–5 号舵机 ID 必须正确（用 Feetech 调试工具或 FTServo_Python 改 ID）。**6 号夹子不参与控制**，不需要改它的 ID，也不会给它发指令。
+- 1–6 号舵机 ID 必须正确（用 Feetech 调试工具或 FTServo_Python 改 ID）。6 号夹子默认合上 `451`、松开 `701`；不一致就在配置里改。
 - 默认波特率 `1000000`；如果改过，模组配置里的 `baudRate` 也要改。
 - 第一次测试请**降低速度**（`speed` 改成 300–500），并把手放在电源开关上。
 
@@ -107,7 +107,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 
 ## 4. 使用
 
-1. 进入世界，确认 1–5 号控制舵机上电、串口插好，机械臂周围没有障碍物；6 号夹子可保持原供电，但本模组不会控制它。
+1. 进入世界，确认 1–6 号舵机上电、串口插好，机械臂周围没有障碍物；6 号夹子保持能自由开合。
 2. 按住 **Ctrl**，按 **G**。
 3. 聊天栏立即出现：
 
@@ -143,7 +143,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 
 7. **W / S**：整条手臂前伸/后收，同时抬高/降低（`reachLiftGain`）。<br>
    **A / D**：底座向左 / 向右转。<br>
-   玩家会正常走路，机械臂跟着做动作；**6 号夹子完全不动**。
+   玩家会正常走路，机械臂跟着做动作；**6 号夹子在破坏方块时合上，停止后松开**。
 
 8. 再按一次 **Ctrl+G** 停止：
 
@@ -155,7 +155,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 
 ### 整臂动作规划
 
-6 号夹子不参与。视角和 W/S 只驱动 1–5 号：
+6 号夹子只做开合，不参与整臂姿态。视角和 W/S 驱动 1–5 号：
 
 | 输入 | 关节动作 |
 | --- | --- |
@@ -168,6 +168,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 - 2/3 只做 0.35 / 0.25 的辅助，避免整条手臂一起大幅折。
 - W/S 不再只把肩往前送：`lift = reachOffset × reachLiftGain`，肩、肘、腕都叠加抬升分量。
 - 所有关节用同一个 `poseStepCounts` 限速，一起平滑移动。
+- 6 号夹子：`gameMode.isDestroying()` 或左键对着方块时合上；停止后保持 `gripperCloseLatchTicks` 再松开。
 - 每个关节都夹在软件限位内；到限位只夹住。
 
 ### 安全保护
@@ -184,9 +185,9 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 
 ### ⚠️ 第一次使用前必须做
 
-1. **先不要用模组转满行程。** 用 Feetech 调试工具或手动方式确认 **1–5 号**每个关节能转到哪里，记下安全位置；6 号夹子不用管。
-2. 把 `motionMinPosition` / `motionMaxPosition` 设成 1–5 号的通用安全范围，各留 10–20 counts。`minPosition` / `maxPosition` 是旧 6 号字段，1.3 起不再使用。
-3. 把 `homePositions` 的前五个值设成每个关节的安全初始角度（索引 5 的 6 号值不参与控制）。
+1. **先不要用模组转满行程。** 用 Feetech 调试工具或手动方式确认 **1–5 号**每个关节能转到哪里，记下安全位置；6 号夹子已实测合上 `451`、松开 `701`。
+2. 把 `motionMinPosition` / `motionMaxPosition` 设成 1–5 号的通用安全范围，各留 10–20 counts。`minPosition` / `maxPosition` 是旧 6 号字段，1.4 起不再使用。
+3. 把 `homePositions` 的前五个值设成每个关节的安全初始角度（索引 5 的 6 号值不参与回位）。夹子角用 `gripperClosedPosition` / `gripperOpenPosition`。
 4. 第一次用 `speed: 300`、`gain: 0.5`、`poseStepCounts: 2`、`homingStepCounts: 2`、`motionStepCounts: 2`，手放在电源开关上。
 5. 先观察回位动作；如果某个关节方向反了或往障碍物转，立即断电并调整方向/初始角度。
 6. 出现异响、卡顿、舵机发热或顶住限位，**立即断电**。软件保护不能替代硬件限位/急停。
@@ -194,6 +195,16 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 > **校准方法**：关闭对应舵机扭矩，手动把关节转到左、右机械极限，用 Feetech 调试工具或 `FTServo_Python` 的 `scan_scs225_positions.py` 读出 `L` / `R`；1–5 号取安全范围交集设 `motionMinPosition` / `motionMaxPosition`，再把 `homePositions` 前五位设在这些范围内。不要直接把 `0` / `1023` 填进去。
 
 ---
+
+### 6 号夹子
+
+- 合上角度 `451`，松开角度 `701`（已实机测试）。
+- 玩家破坏方块时合上；停止破坏后保持 3 tick 再松开。
+- 触发条件：`gameMode.isDestroying()`，或左键对着方块（兼容瞬间破坏）。
+- 启动时读取 6 号当前位置，先把目标预置成当前位置，再使能扭矩；**不参与回位**。
+- 夹子使用独立的 `gripperSpeed` / `gripperStepCounts`，不会瞬间夹合。
+- 夹子不参与堵转判定，避免夹住方块时误停整臂；但夹住物体仍可能堵转，异响/发热立即断电。
+- 实机开合测试：`701→600→500→451→550→650→701`，实测闭合到 `453`、打开到 `698`，无堵转。
 
 ## 5. 配置文件
 
@@ -243,6 +254,13 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
   "poseStepCounts": 4,
   "reachLiftGain": 0.6,
   "wristPitchDirection": 1,
+  "gripperClosedPosition": 451,
+  "gripperOpenPosition": 701,
+  "gripperSpeed": 300,
+  "gripperStepCounts": 8,
+  "gripperCloseLatchTicks": 3,
+  "gripperEnabled": true,
+  "gripperCloseOnBreak": true,
   "homePositions": [512, 512, 512, 512, 512, 512],
   "homingEnabled": true,
   "homingStepCounts": 2,
@@ -258,18 +276,18 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 | `configVersion` | 内部配置版本，不要改；旧版会自动迁移。 |
 | `port` | `"AUTO"` 自动扫描所有串口；也可写 `"COM5"`、`"/dev/ttyUSB0"`。 |
 | `baudRate` | SCS225 默认 `1000000`。 |
-| `servoId` | 6 号夹子 ID；1.3 起**不控制夹子**，仅保留字段兼容旧配置。 |
+| `servoId` | 6 号夹子 ID，默认 `6`。夹子只做开合，不参与整臂姿态。 |
 | `requireCtrl` | `true` 时必须 Ctrl+G；改成 `false` 后单按 G 也能切换。 |
 | `gain` | 整臂姿态灵敏度，默认 `1.0`；太大就 `0.5`。 |
 | `invert` | 视角左右方向反了改 `true`。 |
 | `pitchInvert` | 视角上下方向反了改 `true`。 |
-| `minPosition` / `maxPosition` | 旧 6 号夹子限位；1.3 起**不再使用**，保留兼容。 |
+| `minPosition` / `maxPosition` | 旧 6 号夹子限位；1.4 起**不再使用**，保留兼容。 |
 | `speed` | 30–3000，越小越慢越稳；默认 `500`，第一次建议 `300`–`500`。**不要填 0**：SCS 协议里 0 往往表示最大速度。 |
 | `deadband` | 目标变化小于该值不发指令，抑制抖动。 |
 | `sendIntervalMs` | 发送间隔，默认 50ms（20Hz）。 |
 | `maxViewJumpDegrees` | 单 tick 视角突变阈值，默认 `45`；超过就停止控制。 |
-| `enableTorque` | 1–5 号位置确认安全后，自动写扭矩使能 `1`；**不会给 6 号夹子使能扭矩**。设为 `false` 时也会自动禁用回位。 |
-| `showActionBar` | 是否显示物品栏上方的五关节位置提示。 |
+| `enableTorque` | 1–6 号位置确认安全后，自动写扭矩使能 `1`（含夹子，保持在当前角度）。设为 `false` 时也会自动禁用回位。 |
+| `showActionBar` | 是否显示物品栏上方的关节位置提示。 |
 | `baseServoId` | 底座 ID，默认 `1`；填 `0` 禁用。 |
 | `extendServoId` | 肩部 ID，默认 `2`；填 `0` 禁用。 |
 | `elbowServoId` | 肘部 ID，默认 `3`；填 `0` 禁用。 |
@@ -287,7 +305,14 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 | `poseStepCounts` | 每个 tick 所有关节最多移动多少 counts，默认 `4`；越小越慢越稳。 |
 | `reachLiftGain` | W/S 的抬升比例，默认 `0.6`；越大越往上抬，`0` 表示纯前伸。 |
 | `wristPitchDirection` | 4 号腕俯仰随上下视角的方向 `±1`；反了改 `-1`。 |
-| `homePositions` | 1–6 号数组；索引 0–4 对应 1–5 号，索引 5 的 6 号值**不参与控制**。默认全 `512`。 |
+| `gripperClosedPosition` | 夹子合上角度，默认 `451`。 |
+| `gripperOpenPosition` | 夹子松开角度，默认 `701`；填 `-1` 表示未知，夹子不动作。 |
+| `gripperSpeed` | 夹子动作速度，默认 `300`。 |
+| `gripperStepCounts` | 夹子每 tick 最多移动多少 counts，默认 `8`。 |
+| `gripperCloseLatchTicks` | 停止破坏后保持合上的 tick 数，默认 `3`。 |
+| `gripperEnabled` | 是否启用 6 号夹子控制。 |
+| `gripperCloseOnBreak` | 破坏方块时合上；关闭后夹子保持当前角度。 |
+| `homePositions` | 1–6 号数组；索引 0–4 对应 1–5 号，索引 5 的 6 号值**不参与回位**。默认全 `512`。 |
 | `homingEnabled` | `true` 时开始控制先回初始角度；`false` 时用当前姿态作为整臂中心。 |
 | `homingStepCounts` | 回位时每 tick 移动多少 counts，默认 `2`。 |
 | `homingTolerance` | 距初始角度多少 counts 内算到位，默认 `10`。 |
@@ -297,7 +322,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 
 修改配置后**重启游戏**生效。
 
-> 从旧版升级时，配置会自动迁移到 `configVersion: 4`：旧版 `0–1023`/`speed: 800` 会收到 `200–823`/`500`，旧的肘部禁用（`0`）会改成 `3`；1.3 起 6 号夹子退出控制，4 号成为上下视角主控，并新增 `reachLiftGain` / `wristPitchDirection`。迁移后仍要按实际机械臂重新校准。
+> 从旧版升级时，配置会自动迁移到 `configVersion: 5`：旧版 `0–1023`/`speed: 800` 会收到 `200–823`/`500`，旧的肘部禁用（`0`）会改成 `3`；1.3 起 6 号退出整臂、4 号成为上下视角主控；1.4 起 6 号作为夹子重新接入（451 合 / 701 松），并新增 `reachLiftGain` / `wristPitchDirection` / 夹子字段。迁移后仍要按实际机械臂重新校准。
 
 ---
 
@@ -315,7 +340,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 
 1. 舵机电源是否上电（SCS225 一般 6–8.4V，电流要够）。
 2. 转接板与舵机是否共地。
-3. 舵机 ID 是否真的是 1–5 号；6 号夹子不参与控制，不需要检查。
+3. 舵机 ID 是否真的是 1–6 号；6 号夹子默认 451 合 / 701 松。
 4. 波特率是否被改过（配置 `baudRate` 与舵机一致）。
 5. 总线 A/B 或 TX/RX 是否接反。
 6. 是否有其他程序占着串口（FD.exe、串口助手、Python 脚本等）。
@@ -451,7 +476,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 产物：
 
 ```text
-build/libs/scs225_arm-1.3.0+26.1.jar
+build/libs/scs225_arm-1.4.0+26.1.jar
 ```
 
 ---
@@ -487,14 +512,15 @@ SCS225 控制表（所有 ID 通用）：
 
 ### 多关节整臂控制
 
-- 启动时只读取 **1–5 号**（启用的）舵机当前位置；6 号夹子不读、不写、不使能扭矩。
-- 回位：五个关节按 `homingStepCounts` 同时朝 `homePositions[0..4]` 移动，到位后才开放视角控制。
+- 启动时只读取 **1–6 号**（启用的）舵机当前位置；6 号夹子只校验位置 0–1023，不参与整臂回位。
+- 回位：五个臂关节按 `homingStepCounts` 同时朝 `homePositions[0..4]` 移动，到位后才开放控制；夹子不参与回位。
 - 视角左右 `yawOffset` 映射到底座 1、腕旋转 5；视角上下 `pitchOffset` 以 4 号腕俯仰为主，2/3 少量辅助。
 - W/S 改变 `reachOffset`，并通过 `reachLiftGain` 给肩/肘/腕叠加抬升；A/D 改变 `turnOffset`，叠加到底座。
-- 所有关节的目标位置都经过 `ControlMath.approach()` 限速，并夹在各自 `min/max` 内。
-- 所有关节共用同一条半双工总线；后台线程每 50ms 把有变化的目标位置逐个写入，单个写包约 1ms。
-- 每个关节有独立的目标位置/上次发送位置/堵转计数；任意关节判定堵转或连续读不到位置，停止全部控制。
-- 速度统一用配置里的 `speed`，位置写包的 time 固定为 0。
+- 6 号夹子：`gameMode.isDestroying()` 或左键对着方块时合上；停止破坏后保持 `gripperCloseLatchTicks` 再松开。
+- 所有臂关节的目标位置都经过 `ControlMath.approach()` 限速，并夹在各自 `min/max` 内；夹子用 `gripperStepCounts` 限速。
+- 所有舵机共用同一条半双工总线；后台线程每 50ms 把有变化的目标位置逐个写入，单个写包约 1ms。
+- 每个臂关节有独立的目标位置/上次发送位置/堵转计数；夹子不参与堵转判定，避免夹住方块时误停整臂。
+- 速度：臂用 `speed`，夹子用 `gripperSpeed`；位置写包的 time 固定为 0。
 
 ### 与参考项目的关系
 
@@ -507,10 +533,10 @@ SCS225 控制表（所有 ID 通用）：
 ## 9. 安全提示
 
 - 第一次一定用低速度、小角度测试。
-- 设置合理的 `motionMinPosition` / `motionMaxPosition`（1–5 号），不要依赖舵机内部限位。`minPosition` / `maxPosition` 是旧 6 号字段，1.3 起不再使用。
+- 设置合理的 `motionMinPosition` / `motionMaxPosition`（1–5 号），不要依赖舵机内部限位。`minPosition` / `maxPosition` 是旧 6 号字段，1.4 起不再使用。
 - `homePositions` 前五位必须落在各关节安全范围内；第一次回位时手放在电源开关上。
 - 长按 W/A/S/D 或一直转视角会让姿态偏移到上限；到上限后只夹住，但请养成短按、观察后再继续的习惯。
-- 6 号夹子不参与控制，不会因为本模组动作；如需夹取请用原来的夹子控制方式。
+- 6 号夹子用 `gripperClosedPosition` / `gripperOpenPosition` 定义开合；夹住物体时仍可能堵转，异响/发热立即断电。
 - 机械臂动作时远离人手和线缆。
 - 舵机堵转会发热/过流，测试时不要长时间顶住限位。
 - 本项目按“现状”提供，硬件损坏风险由使用者自行承担。

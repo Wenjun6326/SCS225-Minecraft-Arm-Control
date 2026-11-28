@@ -31,10 +31,10 @@ jobs:
             deploy:deploy-file \
             -Durl=https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control \
             -DrepositoryId=github \
-            -Dfile=dist/SCS225-ArmControl-1.3.0+26.1.jar \
+            -Dfile=dist/SCS225-ArmControl-1.4.0+26.1.jar \
             -DpomFile=pom.xml \
             -DgroupId=com.scs225 \
             -DartifactId=scs225-arm \
-            -Dversion=1.3.0 \
+            -Dversion=1.4.0 \
             -Dpackaging=jar \
             -DgeneratePom=false

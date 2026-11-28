@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.4 — 2026-11-28
+
+正式版。把 6 号夹子重新接入，但只做开合，不参与整臂姿态。
+
+### 变更
+
+- **6 号夹子**：合上 `451`、松开 `701`（实机实测）。
+- 玩家破坏方块时合上；停止破坏后保持 3 tick 再松开。
+- 触发条件：`gameMode.isDestroying()`，或左键对着方块（兼容瞬间破坏）。
+- 启动时读取 6 号当前位置，先预置目标再使能扭矩；**不参与回位**。
+- 夹子有独立的 `gripperSpeed` / `gripperStepCounts`，不会瞬间夹合。
+- 夹子不参与堵转判定，避免夹住方块时误停整臂。
+- 新增配置：`gripperClosedPosition`、`gripperOpenPosition`、`gripperSpeed`、`gripperStepCounts`、`gripperCloseLatchTicks`、`gripperEnabled`、`gripperCloseOnBreak`。
+- 配置版本升到 5。
+- 实机开合测试：`701→600→500→451→550→650→701`，闭合到 `453`、打开到 `698`，无堵转。
+- 版本 `1.4.0+26.1`，GitHub Release `v1.4`，GitHub Packages `com.scs225:scs225-arm:1.4.0`。
+
+### 说明
+
+- 6 号仍然不参与视角/WASD；夹子只响应破坏方块。
+- 夹住物体时仍可能堵转；异响/发热立即断电。
+- 游戏内“破坏方块触发”已实现，但未做长时间游戏内验证。
+
 ## 1.3 — 2026-11-28
 
 正式版。按实机（COM9，1–5 号在线，模型号 2339）调整动作。

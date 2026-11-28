@@ -52,7 +52,9 @@ public final class ArmController {
     private final Joint elbowJoint;
     private final Joint wristPitchJoint;
     private final Joint wristRollJoint;
+    private final Joint gripperJoint;
     private final List<Joint> joints;
+    private final List<Joint> allJoints;
 
     private KeyMapping toggleKey;
 
@@ -62,6 +64,7 @@ public final class ArmController {
 
     private boolean homing;
     private int homingTicks;
+    private int gripperLatch;
     private double yawOffset;
     private double pitchOffset;
     private double reachOffset;
@@ -88,6 +91,8 @@ public final class ArmController {
                 config.motionMinPosition, config.motionMaxPosition, home(4));
         this.wristRollJoint = new Joint("腕旋转", "R", config.wristRollServoId,
                 config.motionMinPosition, config.motionMaxPosition, home(5));
+        this.gripperJoint = new Joint("夹子", "G", config.servoId,
+                0, 1023, config.gripperClosedPosition);
 
         List<Joint> list = new ArrayList<>();
         addJoint(list, baseJoint);
@@ -96,6 +101,12 @@ public final class ArmController {
         addJoint(list, wristPitchJoint);
         addJoint(list, wristRollJoint);
         this.joints = List.copyOf(list);
+
+        List<Joint> all = new ArrayList<>(list);
+        if (config.gripperEnabled && gripperJoint.enabled()) {
+            all.add(gripperJoint);
+        }
+        this.allJoints = List.copyOf(all);
     }
 
     private int home(int id) {
@@ -161,6 +172,7 @@ public final class ArmController {
         }
         updateWalkOffsets(mc);
         updatePose();
+        updateGripper(mc);
 
         if (config.showActionBar && ++ticks % HUD_INTERVAL_TICKS == 0) {
             postOverlay(hudText());
@@ -236,6 +248,33 @@ public final class ArmController {
         aim(wristRollJoint, wristRollJoint.home + yawCounts * 0.2);
     }
 
+    /**
+     * 6 号夹子：挖掘/破坏方块时合上，停止后延时松开。
+     * 只有配置了“合上 + 松开”两个不同角度才驱动；否则保持当前角度。
+     */
+    private void updateGripper(Minecraft mc) {
+        if (!gripperJoint.enabled() || !config.gripperReady()) {
+            return;
+        }
+
+        boolean breaking = config.gripperCloseOnBreak
+                && mc.gameMode != null
+                && (mc.gameMode.isDestroying()
+                || (mc.screen == null && mc.options.keyAttack.isDown()
+                && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult));
+        if (breaking) {
+            gripperLatch = config.gripperCloseLatchTicks;
+        } else if (gripperLatch > 0) {
+            gripperLatch--;
+        }
+        boolean close = breaking || gripperLatch > 0;
+        int desired = close ? config.gripperClosedPosition : config.gripperOpenPosition;
+
+        gripperJoint.targetExact = ControlMath.approach(gripperJoint.targetExact, desired,
+                config.gripperStepCounts, 0, 1023);
+        gripperJoint.target = (int) Math.round(gripperJoint.targetExact);
+    }
+
     private void aim(Joint joint, double desired) {
         if (joint == null || !joint.enabled() || joint.targetExact < 0) {
             return;
@@ -307,7 +346,8 @@ public final class ArmController {
         writeFailures = 0;
         ticks = 0;
         lastProbeTime = 0;
-        for (Joint joint : joints) {
+        gripperLatch = 0;
+        for (Joint joint : allJoints) {
             joint.reset();
         }
 
@@ -331,22 +371,24 @@ public final class ArmController {
 
         Map<Integer, Integer> positions = new LinkedHashMap<>();
         List<String> problems = new ArrayList<>();
-        for (Joint joint : joints) {
+        for (Joint joint : allJoints) {
             int position = bus.readPosition(joint.id);
             if (position < 0 || position > Scs225Bus.MAX_POSITION) {
                 bus.close();
                 return new StartupData(primary, Map.of(),
                         "读取" + joint.name + "（ID " + joint.id + "）位置失败；检查该舵机是否上电/ID 是否正确");
             }
-            if (position < joint.min || position > joint.max) {
-                problems.add(joint.name + "(" + position + ") 不在 [" + joint.min + "," + joint.max + "]");
-            }
-            if (config.homingEnabled && (joint.home < joint.min || joint.home > joint.max)) {
-                problems.add(joint.name + "初始角度 " + joint.home + " 不在 [" + joint.min + "," + joint.max + "]");
-            }
-            if (config.homingEnabled && Math.abs(position - joint.home) > config.homingMaxTravel) {
-                problems.add(joint.name + "当前位置 " + position + " 距初始角度 " + joint.home
-                        + " 超过 " + config.homingMaxTravel + "，请先手动摆近");
+            if (joint != gripperJoint) {
+                if (position < joint.min || position > joint.max) {
+                    problems.add(joint.name + "(" + position + ") 不在 [" + joint.min + "," + joint.max + "]");
+                }
+                if (config.homingEnabled && (joint.home < joint.min || joint.home > joint.max)) {
+                    problems.add(joint.name + "初始角度 " + joint.home + " 不在 [" + joint.min + "," + joint.max + "]");
+                }
+                if (config.homingEnabled && Math.abs(position - joint.home) > config.homingMaxTravel) {
+                    problems.add(joint.name + "当前位置 " + position + " 距初始角度 " + joint.home
+                            + " 超过 " + config.homingMaxTravel + "，请先手动摆近");
+                }
             }
             positions.put(joint.id, position);
         }
@@ -364,16 +406,17 @@ public final class ArmController {
         }
 
         // 先把目标预置成当前位置，再使能扭矩，避免旧 goal 造成冲位。
-        for (Joint joint : joints) {
+        for (Joint joint : allJoints) {
             int position = positions.get(joint.id);
-            if (!bus.writePosition(joint.id, position, config.speed)) {
+            int speed = joint == gripperJoint ? config.gripperSpeed : config.speed;
+            if (!bus.writePosition(joint.id, position, speed)) {
                 bus.close();
                 return new StartupData(primary, Map.of(),
                         "预置" + joint.name + "（ID " + joint.id + "）当前位置失败");
             }
         }
         if (config.enableTorque) {
-            for (Joint joint : joints) {
+            for (Joint joint : allJoints) {
                 if (!bus.writeTorqueEnable(joint.id, true)) {
                     bus.close();
                     return new StartupData(primary, Map.of(),
@@ -414,11 +457,11 @@ public final class ArmController {
         }
 
         List<String> problems = new ArrayList<>();
-        for (Joint joint : joints) {
+        for (Joint joint : allJoints) {
             Integer position = data.positions().get(joint.id);
             if (position == null) {
                 problems.add(joint.name + "无位置");
-            } else if (position < joint.min || position > joint.max) {
+            } else if (joint != gripperJoint && (position < joint.min || position > joint.max)) {
                 problems.add(joint.name + "(" + position + ") 不在 [" + joint.min + "," + joint.max + "]");
             }
         }
@@ -430,7 +473,7 @@ public final class ArmController {
             return;
         }
 
-        for (Joint joint : joints) {
+        for (Joint joint : allJoints) {
             int position = data.positions().get(joint.id);
             joint.target = position;
             joint.targetExact = position;
@@ -442,6 +485,7 @@ public final class ArmController {
 
         homing = config.homingEnabled;
         homingTicks = 0;
+        gripperLatch = 0;
         yawOffset = 0;
         pitchOffset = 0;
         reachOffset = 0;
@@ -475,7 +519,8 @@ public final class ArmController {
         connecting = false;
         homing = false;
         homingTicks = 0;
-        for (Joint joint : joints) {
+        gripperLatch = 0;
+        for (Joint joint : allJoints) {
             joint.stallProbes = 0;
             joint.readFailures = 0;
         }
@@ -509,7 +554,7 @@ public final class ArmController {
 
         boolean wrote = false;
         boolean failed = false;
-        for (Joint joint : joints) {
+        for (Joint joint : allJoints) {
             int target = joint.target;
             if (target < 0 || target == joint.lastSent) {
                 continue;
@@ -518,7 +563,8 @@ public final class ArmController {
                 continue;
             }
             wrote = true;
-            if (bus.writePosition(joint.id, target, config.speed)) {
+            int speed = joint == gripperJoint ? config.gripperSpeed : config.speed;
+            if (bus.writePosition(joint.id, target, speed)) {
                 joint.lastSent = target;
             } else {
                 failed = true;
@@ -600,7 +646,7 @@ public final class ArmController {
 
     private String jointSummary() {
         StringBuilder builder = new StringBuilder();
-        for (Joint joint : joints) {
+        for (Joint joint : allJoints) {
             if (builder.length() > 0) {
                 builder.append("  ");
             }
@@ -612,9 +658,10 @@ public final class ArmController {
     private String hudText() {
         StringBuilder builder = new StringBuilder("SCS225");
         boolean atLimit = false;
-        for (Joint joint : joints) {
+        for (Joint joint : allJoints) {
             builder.append(' ').append(joint.shortName).append(':').append(joint.target);
-            if (joint.target >= 0 && (joint.target <= joint.min || joint.target >= joint.max)) {
+            if (joint != gripperJoint && joint.target >= 0
+                    && (joint.target <= joint.min || joint.target >= joint.max)) {
                 atLimit = true;
             }
         }

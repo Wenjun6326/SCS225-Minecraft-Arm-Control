@@ -23,13 +23,13 @@ public final class ArmConfig {
     private static final String FILE_NAME = "scs225_arm.json";
 
     /** 配置版本，用于把旧版配置迁移到整臂/安全默认值。 */
-    public int configVersion = 4;
+    public int configVersion = 5;
 
     /** "AUTO" 表示自动扫描串口；也可以写 "COM5" / "/dev/ttyUSB0"。 */
     public String port = "AUTO";
     /** SCS225 默认 1,000,000。 */
     public int baudRate = 1_000_000;
-    /** 6 号夹子 ID；1.3 起不控制夹子，仅保留字段兼容旧配置。 */
+    /** 6 号夹子 ID；夹子只做开合，不参与整臂姿态。 */
     public int servoId = 6;
 
     /** true：必须按住 Ctrl 再按绑定的 G 键；false：单按 G 即可。 */
@@ -100,7 +100,7 @@ public final class ArmConfig {
     public int wristPitchDirection = 1;
 
     // ---- 初始角度 / 回位 ----
-    /** 1–6 号舵机的初始角度，索引 0 = ID1，索引 5 = ID6。 */
+    /** 1–6 号舵机的初始角度，索引 0 = ID1，索引 5 = ID6（夹子不使用回位）。 */
     public int[] homePositions = {512, 512, 512, 512, 512, 512};
     /** 开始控制时是否先缓慢回到初始角度。 */
     public boolean homingEnabled = true;
@@ -115,6 +115,22 @@ public final class ArmConfig {
 
     /** 总开关；关掉后 W/S/A/D 不再改变伸展/转向偏移。 */
     public boolean enableWalkControl = true;
+
+    // ---- 6 号夹子 ----
+    /** 6 号夹子：合上角度（实机 451）。 */
+    public int gripperClosedPosition = 451;
+    /** 6 号夹子：松开角度（实机 701）；未知时填 -1，不驱动夹子。 */
+    public int gripperOpenPosition = 701;
+    /** 夹子动作速度。 */
+    public int gripperSpeed = 300;
+    /** 夹子每 tick 最多移动多少 counts，避免瞬间夹合。 */
+    public int gripperStepCounts = 8;
+    /** 停止破坏后保持合上的 tick 数，避免方块刚破就弹开。 */
+    public int gripperCloseLatchTicks = 3;
+    /** 是否启用 6 号夹子控制。 */
+    public boolean gripperEnabled = true;
+    /** 破坏方块时合上夹子；关闭后夹子保持当前角度。 */
+    public boolean gripperCloseOnBreak = true;
 
     public boolean isAutoPort() {
         return port == null || port.isBlank() || "AUTO".equalsIgnoreCase(port.trim());
@@ -141,6 +157,13 @@ public final class ArmConfig {
             return wristRollServoId;
         }
         return 1;
+    }
+
+    /** 夹子是否已经配置了“合上 + 松开”两个不同角度。 */
+    public boolean gripperReady() {
+        return gripperEnabled && servoId > 0
+                && gripperOpenPosition >= 0
+                && gripperOpenPosition != gripperClosedPosition;
     }
 
     public static ArmConfig load() {
@@ -209,6 +232,10 @@ public final class ArmConfig {
         if (configVersion < 4) {
             // v4：6 号夹子退出控制；4 号改成上下视角主控；W/S 增加抬升。
             configVersion = 4;
+        }
+        if (configVersion < 5) {
+            // v5：6 号作为夹子重新接入；默认只读取/保持合上，松开角未知时不驱动。
+            configVersion = 5;
         }
         if (port == null) {
             port = "AUTO";
@@ -318,6 +345,20 @@ public final class ArmConfig {
         }
         for (int i = 0; i < 6; i++) {
             homePositions[i] = clamp(homePositions[i], 0, 1023);
+        }
+
+        gripperClosedPosition = clamp(gripperClosedPosition, 0, 1023);
+        if (gripperOpenPosition >= 0) {
+            gripperOpenPosition = clamp(gripperOpenPosition, 0, 1023);
+        } else {
+            gripperOpenPosition = -1;
+        }
+        gripperSpeed = clamp(gripperSpeed, 30, 3000);
+        gripperStepCounts = clamp(gripperStepCounts, 1, 32);
+        gripperCloseLatchTicks = clamp(gripperCloseLatchTicks, 0, 20);
+        if (gripperClosedPosition == gripperOpenPosition) {
+            // 两个角度相同无法区分开合；保持未知，避免抖动。
+            gripperOpenPosition = -1;
         }
     }
 

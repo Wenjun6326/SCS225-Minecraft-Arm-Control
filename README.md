@@ -16,7 +16,8 @@
 ## 下载
 
 - 构建好的模组：[SCS225-ArmControl-1.0.0+26.1.jar](<dist/SCS225-ArmControl-1.0.0+26.1.jar>)
-- 对应 GitHub Release：`v1.0Beta`
+- GitHub Release：[v1.0Beta](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.0Beta)
+- 仓库：<https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control>
 - 源码：本仓库 `src/`，构建脚本 `build.ps1`
 
 ---

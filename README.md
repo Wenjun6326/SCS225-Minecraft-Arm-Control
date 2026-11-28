@@ -167,7 +167,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 1. **先不要用模组转满行程。** 用 Feetech 调试工具或手动方式确认 1–6 号每个关节能转到哪里，记下安全位置。
 2. 把 `minPosition` / `maxPosition` 设成 6 号顶端的范围；把 `motionMinPosition` / `motionMaxPosition` 设成 1–5 号的通用范围。各留 10–20 counts。
 3. 把 `homePositions` 设成每个关节的安全初始角度（默认全 512）。六个值都要在对应限位内。
-4. 第一次用 `speed: 300`、`gain: 0.5`、`poseStepCounts: 2`、`homingStepCounts: 1`、`motionStepCounts: 2`，手放在电源开关上。
+4. 第一次用 `speed: 300`、`gain: 0.5`、`poseStepCounts: 2`、`homingStepCounts: 2`、`motionStepCounts: 2`，手放在电源开关上。若把回位步长改成 `1`，把 `homingTimeoutTicks` 加到 `400`。
 5. 先观察回位动作；如果某个关节方向反了或往障碍物转，立即断电并调整方向/初始角度。
 6. 出现异响、卡顿、舵机发热或顶住限位，**立即断电**。软件保护不能替代硬件限位/急停。
 
@@ -268,7 +268,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 | `homingStepCounts` | 回位时每 tick 移动多少 counts，默认 `2`；第一次建议 `1`。 |
 | `homingTolerance` | 距初始角度多少 counts 内算到位，默认 `10`。 |
 | `homingMaxTravel` | 当前位置离初始角度超过该值就拒绝自动回位，默认 `260`。 |
-| `homingTimeoutTicks` | 回位超时，默认 `200` tick（10 秒）。 |
+| `homingTimeoutTicks` | 回位超时，默认 `200` tick（10 秒）；如果 `homingStepCounts` 改成 `1`，建议同时加到 `400`。 |
 | `enableWalkControl` | 是否启用 W/S/A/D 的伸展/转向偏移。 |
 
 修改配置后**重启游戏**生效。
@@ -328,7 +328,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 "gain": 0.5,
 "poseStepCounts": 2,
 "motionStepCounts": 2,
-"homingStepCounts": 1
+"homingStepCounts": 2
 ```
 
 第一次调试建议只用短按 W/A/S/D，不要长按。

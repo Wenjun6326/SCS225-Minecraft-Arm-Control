@@ -268,6 +268,10 @@ public final class ArmConfig {
         homingTolerance = clamp(homingTolerance, 2, 50);
         homingMaxTravel = clamp(homingMaxTravel, 20, 800);
         homingTimeoutTicks = clamp(homingTimeoutTicks, 40, 1000);
+        if (!enableTorque) {
+            // 扭矩关闭时舵机不会执行回位，回位只会超时；直接用当前姿态作为中心。
+            homingEnabled = false;
+        }
 
         if (homePositions == null || homePositions.length != 6) {
             int[] fixed = new int[]{512, 512, 512, 512, 512, 512};

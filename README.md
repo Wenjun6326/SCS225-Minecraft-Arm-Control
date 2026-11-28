@@ -246,7 +246,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 | `deadband` | 目标变化小于该值不发指令，抑制抖动。 |
 | `sendIntervalMs` | 发送间隔，默认 50ms（20Hz）。 |
 | `maxViewJumpDegrees` | 单 tick 视角突变阈值，默认 `45`；超过就停止控制。 |
-| `enableTorque` | 所有关节位置确认安全后，自动写扭矩使能 `1`。 |
+| `enableTorque` | 所有关节位置确认安全后，自动写扭矩使能 `1`；设为 `false` 时也会自动禁用回位（`homingEnabled` 变 `false`）。 |
 | `showActionBar` | 是否显示物品栏上方的六关节位置提示。 |
 | `baseServoId` | 底座 ID，默认 `1`；填 `0` 禁用。 |
 | `extendServoId` | 肩部 ID，默认 `2`；填 `0` 禁用。 |

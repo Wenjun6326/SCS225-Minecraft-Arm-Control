@@ -132,6 +132,13 @@ public final class ProtocolTest {
         check(1, v2.elbowDirection);
         check(3, v2.motionStepCounts);
         check(3, v2.configVersion);
+
+        // 扭矩关闭时不会执行回位，配置层直接禁用 homing，避免 10 秒超时。
+        ArmConfig noTorque = new ArmConfig();
+        noTorque.enableTorque = false;
+        noTorque.homingEnabled = true;
+        noTorque.validate();
+        checkBoolean(false, noTorque.homingEnabled);
     }
 
     private static void assertHex(String expected, byte[] actual) {
@@ -143,6 +150,13 @@ public final class ProtocolTest {
     }
 
     private static void check(int expected, int actual) {
+        if (expected != actual) {
+            throw new AssertionError("expected " + expected + " but was " + actual);
+        }
+        passed++;
+    }
+
+    private static void checkBoolean(boolean expected, boolean actual) {
         if (expected != actual) {
             throw new AssertionError("expected " + expected + " but was " + actual);
         }

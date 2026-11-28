@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "scs225_arm",
+  "version": "1.0.0+26.1",
+  "name": "SCS225 Arm Controller",
+  "description": "用 Minecraft 视角控制 SCS225 机械臂最顶端的 6 号舵机。按 Ctrl+G 开始/停止，聊天栏会显示 [开始控制]。",
+  "authors": [
+    "Hyersay"
+  ],
+  "contact": {
+    "homepage": "https://github.com/liwlin/bambot",
+    "sources": "https://github.com/liwlin/bambot"
+  },
+  "license": "MIT",
+  "icon": "assets/scs225_arm/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.scs225.arm.Scs225ArmMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

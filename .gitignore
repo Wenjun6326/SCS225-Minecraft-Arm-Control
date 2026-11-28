@@ -1,0 +1,25 @@
+# Build output
+build/
+.gradle/
+run/
+config/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / crash dumps
+*.log
+hs_err_pid*
+replay_pid*
+
+# Class files (source only)
+*.class
+
+# Local test copies
+test-game/

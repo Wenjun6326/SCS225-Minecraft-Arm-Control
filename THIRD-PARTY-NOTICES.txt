@@ -1,0 +1,27 @@
+Third-party notices
+===================
+
+jSerialComm 2.11.4
+------------------
+Java serial-port library used to open the SCS225 USB serial adapter.
+
+Copyright (c) Fazecast, Inc.
+Project: https://fazecast.github.io/jSerialComm/
+Source:  https://github.com/Fazecast/jSerialComm
+
+jSerialComm is distributed under a dual license: GNU Lesser General Public
+License v3 (LGPL-3.0) and Apache License 2.0. This mod uses the Apache-2.0
+option. The jSerialComm classes and native libraries are bundled unchanged
+inside this mod jar so that the mod can open COM ports on Windows/Linux/macOS.
+
+Feetech SCS protocol reference
+------------------------------
+- bambot / feetech.js (SCS225 profile, 0-1023 positions, protocol end = 1):
+  https://github.com/liwlin/bambot
+- FTServo_Python (scservo_sdk, scscl.py control table):
+  local reference D:\FTServo_Python-main
+
+Minecraft / Fabric
+------------------
+This mod is compiled against Minecraft 26.1 (official unobfuscated names) and
+Fabric Loader / Fabric API. Minecraft is a trademark of Mojang Studios.

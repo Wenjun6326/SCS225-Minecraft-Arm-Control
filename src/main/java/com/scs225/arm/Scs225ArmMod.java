@@ -1,6 +1,7 @@
 package com.scs225.arm;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,5 +20,7 @@ public final class Scs225ArmMod implements ClientModInitializer {
         controller = new ArmController();
         controller.init();
         ClientTickEvents.END_CLIENT_TICK.register(controller::tick);
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                Scs225Commands.register(dispatcher, controller));
     }
 }

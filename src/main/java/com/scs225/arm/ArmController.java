@@ -131,6 +131,58 @@ public final class ArmController {
                 joints.size(), java.util.Arrays.toString(config.homePositions));
     }
 
+    /** 调试命令：当前系统串口列表。 */
+    public List<Scs225Bus.PortInfo> listSerialPorts() {
+        return Scs225Bus.listPortInfos();
+    }
+
+    /** 调试命令：配置里当前选择的端口。 */
+    public String selectedPort() {
+        return config.port;
+    }
+
+    /** 调试命令：实际已连接的端口，未连接时为空。 */
+    public String activePort() {
+        return bus.portName();
+    }
+
+    /**
+     * 选择 COM 端口号（例如 5 -> COM5）。正在控制时先停止，避免热切换串口。
+     * 端口必须当前存在。
+     */
+    public boolean selectPort(int comNumber) {
+        String target = "COM" + comNumber;
+        Scs225Bus.PortInfo match = null;
+        for (Scs225Bus.PortInfo info : Scs225Bus.listPortInfos()) {
+            if (info.name().equalsIgnoreCase(target)) {
+                match = info;
+                break;
+            }
+        }
+        if (match == null) {
+            return false;
+        }
+
+        boolean wasActive = active || connecting;
+        if (wasActive) {
+            stop(false, Minecraft.getInstance());
+        }
+
+        String old = config.port;
+        config.port = match.name();
+        try {
+            config.save();
+        } catch (RuntimeException e) {
+            config.port = old;
+            postChat("[端口] 保存配置失败: " + e.getMessage(), ChatFormatting.RED);
+            return false;
+        }
+        postChat("[端口] 已选择 " + match.name()
+                + (wasActive ? "，控制已停止；重新按 Ctrl+G 连接" : "；按 Ctrl+G 连接"),
+                ChatFormatting.GREEN);
+        return true;
+    }
+
     public void tick(Minecraft mc) {
         if (mc.player == null) {
             if (active || connecting) {

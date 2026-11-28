@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "scs225_arm",
-  "version": "1.4.0+26.1",
+  "version": "1.5.0+26.1",
   "name": "SCS225 Arm Controller",
-  "description": "用 Minecraft 视角和 WASD 控制 SCS225 机械臂 1–5 号关节：4 号俯仰主控、W/S 前伸并抬升、6 号夹子破坏方块时合上、空闲松开，带初始角度/限位/堵转保护。",
+  "description": "用 Minecraft 视角和 WASD 控制 SCS225 机械臂 1–5 号关节：4 号俯仰主控、W/S 前伸并抬升、6 号夹子破坏方块时合上、空闲松开，带初始角度/限位/堵转保护和 /scs225 调试命令。",
   "authors": [
     "Hyersay"
   ],

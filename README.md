@@ -2,9 +2,9 @@
 
 ![SCS225 Arm Controller](docs/icon.png)
 
-**版本：1.4 正式版**
+**版本：1.5 正式版**
 
-> GitHub 发布标签为 `v1.4`；jar 内部构建版本为 `1.4.0+26.1`（Minecraft 26.1 构建号）。
+> GitHub 发布标签为 `v1.5`；jar 内部构建版本为 `1.5.0+26.1`（Minecraft 26.1 构建号）。
 
 面向 **Minecraft 26.1 / Fabric** 的客户端模组：在游戏里按 **Ctrl+G** 开始控制，聊天栏出现 **`[开始控制]`**，机械臂先缓慢回到配置的**初始角度**，然后：
 
@@ -19,8 +19,8 @@
 
 ## 下载
 
-- 构建好的模组：[SCS225-ArmControl-1.4.0+26.1.jar](<dist/SCS225-ArmControl-1.4.0+26.1.jar>)
-- GitHub Release：[v1.4](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.4)
+- 构建好的模组：[SCS225-ArmControl-1.5.0+26.1.jar](<dist/SCS225-ArmControl-1.5.0+26.1.jar>)
+- GitHub Release：[v1.5](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.5)
 - 仓库：<https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control>
 - 源码：本仓库 `src/`，构建脚本 `build.ps1`
 
@@ -29,7 +29,7 @@
 构建产物同时发布到 GitHub Packages（Maven）：
 
 ```text
-com.scs225:scs225-arm:1.4.0
+com.scs225:scs225-arm:1.5.0
 ```
 
 仓库地址：
@@ -63,7 +63,7 @@ https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control
 把桌面上的：
 
 ```text
-SCS225-ArmControl-1.4.0+26.1.jar
+SCS225-ArmControl-1.5.0+26.1.jar
 ```
 
 放进对应版本的 `mods` 文件夹。
@@ -206,7 +206,52 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 - 夹子不参与堵转判定，避免夹住方块时误停整臂；但夹住物体仍可能堵转，异响/发热立即断电。
 - 实机开合测试：`701→600→500→451→550→650→701`，实测闭合到 `453`、打开到 `698`，无堵转。
 
-## 5. 配置文件
+## 5. 调试命令
+
+在游戏聊天框输入（客户端命令，不需要管理员）：
+
+### 列出所有串口
+
+```text
+/scs225 debug com
+```
+
+输出示例：
+
+```text
+[SCS225] 串口 1 个 · 配置=AUTO
+* COM5 | USB-Enhanced-SERIAL CH343 (COM5) | wch.cn | SN 5B3D043783 | 1A86:55D3
+用法: /scs225 com <数字>，例如 /scs225 com 5 选择 COM5
+```
+
+每行包含：
+
+- 端口名（`COM5`）
+- 系统描述
+- 厂商
+- USB 序列号
+- VID:PID
+- 是否已打开
+- `*` 表示配置里当前选择的端口
+
+### 选择端口
+
+```text
+/scs225 com 5
+```
+
+等价于选择 `COM5`，会**写入配置文件**：
+
+```json
+"port": "COM5"
+```
+
+- 如果正在控制/连接，会先停止控制，再切换端口；重新按 `Ctrl+G` 连接。
+- 选择的端口必须当前存在，否则提示先执行 `/scs225 debug com`。
+- 改回自动扫描：把配置里的 `port` 改成 `"AUTO"`，或重新生成配置。
+- 端口被 `FD.exe` / 串口助手占用时，可能列出但打不开；先关闭占用程序。
+
+## 6. 配置文件
 
 首次启动后生成：
 
@@ -326,7 +371,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 
 ---
 
-## 6. 常见问题
+## 7. 常见问题
 
 ### `[连接失败] 系统没有可用串口`
 
@@ -455,7 +500,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 
 ---
 
-## 7. 从源码构建
+## 8. 从源码构建
 
 需要 JDK 25、Minecraft 26.1 客户端 jar、Fabric Loader 0.19.3、Fabric API 0.153.0。
 
@@ -476,12 +521,12 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 产物：
 
 ```text
-build/libs/scs225_arm-1.4.0+26.1.jar
+build/libs/scs225_arm-1.5.0+26.1.jar
 ```
 
 ---
 
-## 8. 技术说明
+## 9. 技术说明
 
 ### SCS225 协议
 
@@ -530,7 +575,7 @@ SCS225 控制表（所有 ID 通用）：
 
 ---
 
-## 9. 安全提示
+## 10. 安全提示
 
 - 第一次一定用低速度、小角度测试。
 - 设置合理的 `motionMinPosition` / `motionMaxPosition`（1–5 号），不要依赖舵机内部限位。`minPosition` / `maxPosition` 是旧 6 号字段，1.4 起不再使用。
@@ -543,7 +588,7 @@ SCS225 控制表（所有 ID 通用）：
 
 ---
 
-## 10. 第三方组件
+## 11. 第三方组件
 
 - **jSerialComm 2.11.4**（Apache-2.0 / LGPL-3.0 双协议，本项目按 Apache-2.0 使用）：
   用于访问 COM 串口。类和原生库已打包进模组 jar。

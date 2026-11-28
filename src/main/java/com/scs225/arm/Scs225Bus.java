@@ -2,11 +2,15 @@ package com.scs225.arm;
 
 import com.fazecast.jSerialComm.SerialPort;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 /**
  * SCS225 串口总线（SCS 协议，协议字节序 end=1，1,000,000 8N1）。
@@ -41,6 +45,104 @@ public final class Scs225Bus {
     private int servoId = 6;
 
     public record ConnectResult(boolean ok, String port, int baud, int position, int model, String detail) {
+    }
+
+    /** 只读的串口信息，用于 /scs225 debug com。 */
+    public record PortInfo(String name, String description, String manufacturer,
+                           String serialNumber, int vendorId, int productId, boolean open) {
+    }
+
+    /** 枚举当前系统可用的串口及其描述信息，不打开端口。 */
+    public static List<PortInfo> listPortInfos() {
+        List<SerialPort> ports = new ArrayList<>(Arrays.asList(SerialPort.getCommPorts()));
+        ports.sort(Comparator.comparingInt(p -> portIndex(p.getSystemPortName())));
+        List<PortInfo> result = new ArrayList<>();
+        for (SerialPort p : ports) {
+            String name = p.getSystemPortName();
+            if (!isCandidatePortName(name)) {
+                continue;
+            }
+            String description = "";
+            String manufacturer = "";
+            String serial = "";
+            int vid = -1;
+            int pid = -1;
+            boolean open = false;
+            try {
+                description = p.getDescriptivePortName();
+                if (description == null || description.isBlank()) {
+                    description = p.getPortDescription();
+                }
+                manufacturer = p.getManufacturer();
+                serial = p.getSerialNumber();
+                vid = p.getVendorID();
+                pid = p.getProductID();
+                open = p.isOpen();
+            } catch (Throwable ignored) {
+                // 某些驱动对个别字段会抛异常，保留已取到的信息。
+            }
+            result.add(new PortInfo(name,
+                    description == null ? "" : description,
+                    manufacturer == null ? "" : manufacturer,
+                    serial == null ? "" : serial,
+                    vid, pid, open));
+        }
+        if (isWindows()) {
+            // jSerialComm 在端口被 FD.exe 等程序占用时可能返回 0；注册表仍能列出 COM 名。
+            for (String name : registryPortNames()) {
+                boolean exists = result.stream().anyMatch(p -> p.name().equalsIgnoreCase(name));
+                if (!exists) {
+                    result.add(new PortInfo(name, "注册表枚举（可能被其他程序占用）",
+                            "", "", -1, -1, false));
+                }
+            }
+        }
+        result.sort(Comparator.comparingInt(p -> portIndex(p.name())));
+        return result;
+    }
+
+    private static boolean isWindows() {
+        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+    }
+
+    private static List<String> registryPortNames() {
+        List<String> names = new ArrayList<>();
+        try {
+            Process process = new ProcessBuilder("reg", "query", "HKLM\\HARDWARE\\DEVICEMAP\\SERIALCOMM")
+                    .redirectErrorStream(true)
+                    .start();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (!line.contains("REG_SZ")) {
+                        continue;
+                    }
+                    String[] parts = line.trim().split("\\s+");
+                    String name = parts.length == 0 ? "" : parts[parts.length - 1];
+                    if (isCandidatePortName(name) && !names.contains(name)) {
+                        names.add(name);
+                    }
+                }
+            }
+            if (!process.waitFor(1, TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+            }
+        } catch (Throwable ignored) {
+            // 注册表兜底失败不影响 jSerialComm 已枚举到的端口。
+        }
+        return names;
+    }
+
+    private static boolean isCandidatePortName(String name) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.contains("win")) {
+            return name.toUpperCase(Locale.ROOT).startsWith("COM");
+        }
+        return name.startsWith("/dev/tty");
     }
 
     public synchronized boolean isConnected() {

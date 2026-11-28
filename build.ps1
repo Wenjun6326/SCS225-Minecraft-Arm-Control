@@ -130,7 +130,7 @@ Get-ChildItem $classes -Recurse -File -Filter "*.DSA" | Remove-Item -Force
 
 $libs = Join-Path $build "libs"
 New-Item -ItemType Directory -Force $libs | Out-Null
-$jarOut = Join-Path $libs "scs225_arm-1.1.0+26.1.jar"
+$jarOut = Join-Path $libs "scs225_arm-1.2.0+26.1.jar"
 if (Test-Path $jarOut) { Remove-Item -Force $jarOut }
 & jar --create --file $jarOut -C $classes .
 if ($LASTEXITCODE -ne 0) { throw "打包失败。" }
@@ -148,7 +148,7 @@ if ($LASTEXITCODE -ne 0) { throw "协议自检失败。" }
 
 # 5. 放到桌面
 if (-not $Desktop) { $Desktop = [Environment]::GetFolderPath("Desktop") }
-$desktopJar = Join-Path $Desktop "SCS225-ArmControl-1.1.0+26.1.jar"
+$desktopJar = Join-Path $Desktop "SCS225-ArmControl-1.2.0+26.1.jar"
 Copy-Item $jarOut $desktopJar -Force
 $readme = Join-Path $root "README.md"
 if (Test-Path $readme) {

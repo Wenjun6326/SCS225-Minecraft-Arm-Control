@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2Beta — 2026-11-28
+
+发布与整臂控制版本。
+
+### 新增
+
+- 整臂六轴协调控制：视角左右 → 1/5/6，视角上下 → 2/3/4，W/S → 伸展，A/D → 转向。
+- `homePositions`：1–6 号舵机可配置初始角度；开始控制先缓慢回位，到位后开放控制。
+- 回位安全检查：`homingMaxTravel`、`homingTolerance`、`homingTimeoutTicks`。
+- 整臂姿态上限：`maxYawOffsetDegrees`、`maxPitchOffsetDegrees`、`maxReachOffset`、`maxTurnOffset`。
+- 所有关节统一 `poseStepCounts` 限速；限位、堵转、读位置失败保护。
+- GitHub Packages Maven 包：`com.scs225:scs225-arm:1.2.0`。
+- GitHub Actions 发布工作流：`.github/workflows/publish-package.yml`。
+- 1.2.0 jar：`dist/SCS225-ArmControl-1.2.0+26.1.jar`。
+
+### 说明
+
+- GitHub Release：`v1.2Beta`（Pre-release）。
+- jar 内部构建版本：`1.2.0+26.1`。
+- 尚未在真实机械臂上做完整动作实测，第一次务必低速、手放电源开关。
+
 ## 1.1Beta — 2026-11-28
 
 整臂姿态 + 初始角度版本。

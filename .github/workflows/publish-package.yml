@@ -1,0 +1,40 @@
+name: Publish Maven Package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: |
+          mvn --batch-mode --no-transfer-progress \
+            -s .github/maven-settings.xml \
+            deploy:deploy-file \
+            -Durl=https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control \
+            -DrepositoryId=github \
+            -Dfile=dist/SCS225-ArmControl-1.2.0+26.1.jar \
+            -DpomFile=pom.xml \
+            -DgroupId=com.scs225 \
+            -DartifactId=scs225-arm \
+            -Dversion=1.2.0 \
+            -Dpackaging=jar \
+            -DgeneratePom=false

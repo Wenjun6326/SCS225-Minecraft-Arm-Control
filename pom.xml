@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.scs225</groupId>
+    <artifactId>scs225-arm</artifactId>
+    <version>1.2.0</version>
+    <packaging>jar</packaging>
+
+    <name>SCS225 Arm Controller</name>
+    <description>Minecraft 26.1 Fabric mod for whole-arm pose control of a Feetech SCS225 robot arm.</description>
+    <url>https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control</url>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <scm>
+        <connection>scm:git:https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control.git</connection>
+        <developerConnection>scm:git:git@github.com:Wenjun6326/SCS225-Minecraft-Arm-Control.git</developerConnection>
+        <url>https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control</url>
+        <tag>v1.2Beta</tag>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control</url>
+        </repository>
+    </distributionManagement>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+</project>

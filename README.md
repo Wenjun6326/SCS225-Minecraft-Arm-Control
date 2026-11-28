@@ -2,9 +2,9 @@
 
 ![SCS225 Arm Controller](docs/icon.png)
 
-**版本：1.1Beta**
+**版本：1.2Beta**
 
-> GitHub 发布标签为 `v1.1Beta`；jar 内部构建版本为 `1.1.0+26.1`（Minecraft 26.1 构建号）。
+> GitHub 发布标签为 `v1.2Beta`；jar 内部构建版本为 `1.2.0+26.1`（Minecraft 26.1 构建号）。
 
 面向 **Minecraft 26.1 / Fabric** 的客户端模组：在游戏里按 **Ctrl+G** 开始控制，聊天栏出现 **`[开始控制]`**，机械臂先缓慢回到配置的**初始角度**，然后：
 
@@ -18,10 +18,28 @@
 
 ## 下载
 
-- 构建好的模组：[SCS225-ArmControl-1.1.0+26.1.jar](<dist/SCS225-ArmControl-1.1.0+26.1.jar>)
-- GitHub Release：[v1.1Beta](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.1Beta)
+- 构建好的模组：[SCS225-ArmControl-1.2.0+26.1.jar](<dist/SCS225-ArmControl-1.2.0+26.1.jar>)
+- GitHub Release：[v1.2Beta](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.2Beta)
 - 仓库：<https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control>
 - 源码：本仓库 `src/`，构建脚本 `build.ps1`
+
+## GitHub Packages
+
+构建产物同时发布到 GitHub Packages（Maven）：
+
+```text
+com.scs225:scs225-arm:1.2.0
+```
+
+仓库地址：
+
+```text
+https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control
+```
+
+包页面：<https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/packages>
+
+> 这是模组构建产物的归档包，不是带 Minecraft/Fabric 依赖的通用 Java 库。发布由 `.github/workflows/publish-package.yml` 完成。
 
 ---
 
@@ -44,7 +62,7 @@
 把桌面上的：
 
 ```text
-SCS225-ArmControl-1.1.0+26.1.jar
+SCS225-ArmControl-1.2.0+26.1.jar
 ```
 
 放进对应版本的 `mods` 文件夹。
@@ -427,7 +445,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 产物：
 
 ```text
-build/libs/scs225_arm-1.1.0+26.1.jar
+build/libs/scs225_arm-1.2.0+26.1.jar
 ```
 
 ---

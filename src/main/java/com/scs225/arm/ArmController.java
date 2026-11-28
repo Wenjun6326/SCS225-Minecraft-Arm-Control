@@ -52,7 +52,6 @@ public final class ArmController {
     private final Joint elbowJoint;
     private final Joint wristPitchJoint;
     private final Joint wristRollJoint;
-    private final Joint topJoint;
     private final List<Joint> joints;
 
     private KeyMapping toggleKey;
@@ -89,8 +88,6 @@ public final class ArmController {
                 config.motionMinPosition, config.motionMaxPosition, home(4));
         this.wristRollJoint = new Joint("腕旋转", "R", config.wristRollServoId,
                 config.motionMinPosition, config.motionMaxPosition, home(5));
-        this.topJoint = new Joint("顶端", "T", config.servoId,
-                config.minPosition, config.maxPosition, home(6));
 
         List<Joint> list = new ArrayList<>();
         addJoint(list, baseJoint);
@@ -98,7 +95,6 @@ public final class ArmController {
         addJoint(list, elbowJoint);
         addJoint(list, wristPitchJoint);
         addJoint(list, wristRollJoint);
-        list.add(topJoint);
         this.joints = List.copyOf(list);
     }
 
@@ -221,20 +217,23 @@ public final class ArmController {
     }
 
     /**
-     * 整臂姿态映射：各关节都从自己的初始角度出发，叠加同一个 yaw/pitch/reach/turn 偏移。
-     * 肩和肘反向、腕做部分补偿，避免整条手臂折死。
+     * 整臂姿态映射：4 号腕俯仰跟随上下视角，2/3 少量抬升；
+     * W/S 在伸展的同时增加抬升量；6 号夹子不参与。
      */
     private void updatePose() {
         double yawCounts = yawOffset * 2.5 * config.gain * (config.invert ? -1 : 1);
         double pitchCounts = pitchOffset * 2.0 * config.gain * (config.pitchInvert ? -1 : 1);
         double elbowSign = config.elbowDirection >= 0 ? 1 : -1;
+        double lift = reachOffset * config.reachLiftGain;
 
         aim(baseJoint, baseJoint.home + yawCounts + turnOffset);
-        aim(shoulderJoint, shoulderJoint.home - pitchCounts + reachOffset);
-        aim(elbowJoint, elbowJoint.home + pitchCounts * 0.75 * elbowSign - reachOffset * 0.8);
-        aim(wristPitchJoint, wristPitchJoint.home - pitchCounts * 0.5 + reachOffset * 0.3);
+        aim(shoulderJoint, shoulderJoint.home + pitchCounts * 0.35
+                + reachOffset + lift * 0.5);
+        aim(elbowJoint, elbowJoint.home + (pitchCounts * 0.25 + lift * 0.8) * elbowSign);
+        aim(wristPitchJoint, wristPitchJoint.home
+                + pitchCounts * config.wristPitchDirection
+                + reachOffset * 0.2 + lift * 0.2);
         aim(wristRollJoint, wristRollJoint.home + yawCounts * 0.2);
-        aim(topJoint, topJoint.home + yawCounts * 0.2 + turnOffset * 0.2);
     }
 
     private void aim(Joint joint, double desired) {

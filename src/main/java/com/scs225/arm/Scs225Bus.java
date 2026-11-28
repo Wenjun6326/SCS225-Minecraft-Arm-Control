@@ -61,10 +61,11 @@ public final class Scs225Bus {
      */
     public synchronized ConnectResult connect(ArmConfig config) {
         closeInternal();
-        this.servoId = config.servoId;
+        int primaryId = config.primaryServoId();
+        this.servoId = primaryId;
 
         if (!config.isAutoPort()) {
-            return tryPort(config.port.trim(), config.baudRate, config.servoId);
+            return tryPort(config.port.trim(), config.baudRate, primaryId);
         }
 
         List<String> names;
@@ -81,7 +82,7 @@ public final class Scs225Bus {
 
         StringBuilder tried = new StringBuilder();
         for (String name : names) {
-            ConnectResult result = tryPort(name, config.baudRate, config.servoId);
+            ConnectResult result = tryPort(name, config.baudRate, primaryId);
             if (result.ok()) {
                 return result;
             }
@@ -91,7 +92,7 @@ public final class Scs225Bus {
             tried.append(name);
         }
         return new ConnectResult(false, "", config.baudRate, -1, -1,
-                "AUTO 扫描了 [" + tried + "]，没有找到 ID " + config.servoId + " 的 SCS225");
+                "AUTO 扫描了 [" + tried + "]，没有找到 ID " + primaryId + " 的舵机");
     }
 
     private ConnectResult tryPort(String name, int baud, int id) {

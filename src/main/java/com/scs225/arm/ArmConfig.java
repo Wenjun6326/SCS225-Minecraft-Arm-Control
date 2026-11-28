@@ -23,13 +23,13 @@ public final class ArmConfig {
     private static final String FILE_NAME = "scs225_arm.json";
 
     /** 配置版本，用于把旧版配置迁移到整臂/安全默认值。 */
-    public int configVersion = 3;
+    public int configVersion = 4;
 
     /** "AUTO" 表示自动扫描串口；也可以写 "COM5" / "/dev/ttyUSB0"。 */
     public String port = "AUTO";
     /** SCS225 默认 1,000,000。 */
     public int baudRate = 1_000_000;
-    /** 最顶端舵机 ID（默认 6 号）。 */
+    /** 6 号夹子 ID；1.3 起不控制夹子，仅保留字段兼容旧配置。 */
     public int servoId = 6;
 
     /** true：必须按住 Ctrl 再按绑定的 G 键；false：单按 G 即可。 */
@@ -94,6 +94,11 @@ public final class ArmConfig {
     /** 每个 tick 所有关节向目标姿态最多移动多少 counts（限速，防甩）。 */
     public int poseStepCounts = 4;
 
+    /** W/S 前伸时额外抬高的比例；0=纯前伸，0.6=明显抬高。 */
+    public double reachLiftGain = 0.6;
+    /** 4 号腕俯仰随上下视角的方向；反了改 -1。 */
+    public int wristPitchDirection = 1;
+
     // ---- 初始角度 / 回位 ----
     /** 1–6 号舵机的初始角度，索引 0 = ID1，索引 5 = ID6。 */
     public int[] homePositions = {512, 512, 512, 512, 512, 512};
@@ -113,6 +118,29 @@ public final class ArmConfig {
 
     public boolean isAutoPort() {
         return port == null || port.isBlank() || "AUTO".equalsIgnoreCase(port.trim());
+    }
+
+    /**
+     * 用于连接/扫描的“主舵机”。1.3 起不再用 6 号夹子做连接验证，
+     * 优先用底座，其次肩/肘/腕。
+     */
+    public int primaryServoId() {
+        if (baseServoId > 0) {
+            return baseServoId;
+        }
+        if (extendServoId > 0) {
+            return extendServoId;
+        }
+        if (elbowServoId > 0) {
+            return elbowServoId;
+        }
+        if (wristPitchServoId > 0) {
+            return wristPitchServoId;
+        }
+        if (wristRollServoId > 0) {
+            return wristRollServoId;
+        }
+        return 1;
     }
 
     public static ArmConfig load() {
@@ -177,6 +205,10 @@ public final class ArmConfig {
                 motionStepCounts = 3;
             }
             configVersion = 3;
+        }
+        if (configVersion < 4) {
+            // v4：6 号夹子退出控制；4 号改成上下视角主控；W/S 增加抬升。
+            configVersion = 4;
         }
         if (port == null) {
             port = "AUTO";
@@ -263,6 +295,8 @@ public final class ArmConfig {
         maxReachOffset = clamp(maxReachOffset, 10, 400);
         maxTurnOffset = clamp(maxTurnOffset, 10, 300);
         poseStepCounts = clamp(poseStepCounts, 1, 20);
+        reachLiftGain = clamp(reachLiftGain, 0.0, 1.5);
+        wristPitchDirection = wristPitchDirection >= 0 ? 1 : -1;
 
         homingStepCounts = clamp(homingStepCounts, 1, 10);
         homingTolerance = clamp(homingTolerance, 2, 50);

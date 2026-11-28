@@ -2,24 +2,25 @@
 
 ![SCS225 Arm Controller](docs/icon.png)
 
-**版本：1.2Beta**
+**版本：1.3 正式版**
 
-> GitHub 发布标签为 `v1.2Beta`；jar 内部构建版本为 `1.2.0+26.1`（Minecraft 26.1 构建号）。
+> GitHub 发布标签为 `v1.3`；jar 内部构建版本为 `1.3.0+26.1`（Minecraft 26.1 构建号）。
 
 面向 **Minecraft 26.1 / Fabric** 的客户端模组：在游戏里按 **Ctrl+G** 开始控制，聊天栏出现 **`[开始控制]`**，机械臂先缓慢回到配置的**初始角度**，然后：
 
-- **鼠标左右转视角**：底座、腕旋转、顶端一起按比例转；
-- **鼠标上下看**：肩部、肘部、腕俯仰一起做协调姿态；
-- **W / S**：整条手臂往前伸 / 往后收（肩、肘、腕联动）；
-- **A / D**：底座和顶端左右转；
+- **鼠标左右转视角**：1 号底座转，5 号腕旋转少量跟随；
+- **鼠标上下看**：4 号腕俯仰主控，2 号肩、3 号肘少量辅助；
+- **W / S**：整条手臂前伸/后收，同时增加**抬升**分量，不再只往一个方向伸；
+- **A / D**：底座左右转；
+- **6 号夹子不参与控制**，不上扭矩、不回位、不发位置指令；
 - 再按一次 Ctrl+G 停止。
 
-> 默认关节布局：**1 号底座、2 号肩部、3 号肘部、4 号腕俯仰、5 号腕旋转、6 号顶端**。这些 ID、初始角度和方向都可以在配置里改。机械臂的供电、总线接线和各舵机 ID 需要事先配置好。
+> 默认关节布局：**1 号底座、2 号肩部、3 号肘部、4 号腕俯仰、5 号腕旋转、6 号夹子（不控）**。这些 ID、初始角度和方向都可以在配置里改。机械臂的供电、总线接线和各舵机 ID 需要事先配置好。
 
 ## 下载
 
-- 构建好的模组：[SCS225-ArmControl-1.2.0+26.1.jar](<dist/SCS225-ArmControl-1.2.0+26.1.jar>)
-- GitHub Release：[v1.2Beta](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.2Beta)
+- 构建好的模组：[SCS225-ArmControl-1.3.0+26.1.jar](<dist/SCS225-ArmControl-1.3.0+26.1.jar>)
+- GitHub Release：[v1.3](https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control/releases/tag/v1.3)
 - 仓库：<https://github.com/Wenjun6326/SCS225-Minecraft-Arm-Control>
 - 源码：本仓库 `src/`，构建脚本 `build.ps1`
 
@@ -28,7 +29,7 @@
 构建产物同时发布到 GitHub Packages（Maven）：
 
 ```text
-com.scs225:scs225-arm:1.2.0
+com.scs225:scs225-arm:1.3.0
 ```
 
 仓库地址：
@@ -51,7 +52,7 @@ https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control
 | Fabric Loader | 0.19.3 或更高 |
 | Fabric API | 0.153.0+26.1.2（已安装） |
 | Java | 25 |
-| 舵机 | Feetech SCS225；默认 ID 1 底座、2 肩、3 肘、4 腕俯仰、5 腕旋转、6 顶端；1,000,000 波特率 |
+| 舵机 | Feetech SCS225 兼容；默认 ID 1 底座、2 肩、3 肘、4 腕俯仰、5 腕旋转；6 号夹子不控制；1,000,000 波特率 |
 
 模组是**客户端模组**：服务器不需要安装，单人/多人服务器都能用（控制的是你电脑上的串口）。
 
@@ -62,7 +63,7 @@ https://maven.pkg.github.com/Wenjun6326/SCS225-Minecraft-Arm-Control
 把桌面上的：
 
 ```text
-SCS225-ArmControl-1.2.0+26.1.jar
+SCS225-ArmControl-1.3.0+26.1.jar
 ```
 
 放进对应版本的 `mods` 文件夹。
@@ -96,7 +97,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 - 舵机电源：独立 6–8.4V（按 SCS225 规格），**不要**从 USB 转串口取电。
 - USB 转 TTL / URT-1 的 **GND 必须和舵机电源 GND 共地**。
 - 总线：舵机的 `TX/RX`（或 `D/R`）接到转接板的半双工总线端；多舵机并联，ID 不能重复。
-- 6 号舵机 ID 必须是 `6`（用 Feetech 调试工具或 FTServo_Python 改 ID）。整臂模式默认 1–6 号都存在且 ID 正确；缺哪个就把对应 ID 填 `0` 或改成实际 ID。
+- 1–5 号舵机 ID 必须正确（用 Feetech 调试工具或 FTServo_Python 改 ID）。**6 号夹子不参与控制**，不需要改它的 ID，也不会给它发指令。
 - 默认波特率 `1000000`；如果改过，模组配置里的 `baudRate` 也要改。
 - 第一次测试请**降低速度**（`speed` 改成 300–500），并把手放在电源开关上。
 
@@ -106,7 +107,7 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 
 ## 4. 使用
 
-1. 进入世界，确认 6 个舵机上电、串口插好，机械臂周围没有障碍物。
+1. 进入世界，确认 1–5 号控制舵机上电、串口插好，机械臂周围没有障碍物；6 号夹子可保持原供电，但本模组不会控制它。
 2. 按住 **Ctrl**，按 **G**。
 3. 聊天栏立即出现：
 
@@ -114,10 +115,10 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
    [开始控制]
    ```
 
-4. 模组自动扫描串口（或使用配置里的固定端口），连接成功后会显示六个关节的当前位置：
+4. 模组自动扫描串口（或使用配置里的固定端口），连接成功后会显示五个控制关节的当前位置：
 
    ```text
-   [已连接] COM5 @ 1000000 · model 35 · 底座:512  肩部:512  肘部:512  腕俯仰:512  腕旋转:512  顶端:512
+   [已连接] COM5 @ 1000000 · model 35 · 底座:512  肩部:512  肘部:512  腕俯仰:512  腕旋转:512
    ```
 
 5. 随后进入**初始角度回位**：
@@ -126,23 +127,23 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
    [初始化] 正在缓慢回到配置的初始角度...
    ```
 
-   六个关节按 `homingStepCounts` 一起缓慢移动到 `homePositions`。到齐后显示：
+   五个控制关节按 `homingStepCounts` 一起缓慢移动到 `homePositions`。到齐后显示：
 
    ```text
    [已就位] 初始角度完成，可以开始用视角控制整臂
    ```
 
-6. **鼠标左右转视角**：底座、腕旋转、顶端按比例一起转。<br>
-   **鼠标上下看**：肩部、肘部、腕俯仰做协调姿态。<br>
-   物品栏上方显示六个关节目标位置：
+6. **鼠标左右转视角**：1 号底座转，5 号腕旋转少量跟随。<br>
+   **鼠标上下看**：4 号腕俯仰主控，2 号肩、3 号肘少量辅助。<br>
+   物品栏上方显示五个关节目标位置：
 
    ```text
-   SCS225 B:512 S:480 E:540 P:500 R:512 T:512
+   SCS225 B:512 S:480 E:540 P:500 R:512
    ```
 
-7. **W / S**：整条手臂往前伸 / 往后收（肩、肘、腕联动）。<br>
-   **A / D**：底座和顶端向左 / 向右转。<br>
-   玩家会正常走路，机械臂跟着做协调动作。
+7. **W / S**：整条手臂前伸/后收，同时抬高/降低（`reachLiftGain`）。<br>
+   **A / D**：底座向左 / 向右转。<br>
+   玩家会正常走路，机械臂跟着做动作；**6 号夹子完全不动**。
 
 8. 再按一次 **Ctrl+G** 停止：
 
@@ -154,23 +155,24 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 
 ### 整臂动作规划
 
-这不是让 6 号舵机单独转，而是把视角累计成两个有上限的姿态偏移，再分给六个关节：
+6 号夹子不参与。视角和 W/S 只驱动 1–5 号：
 
 | 输入 | 关节动作 |
 | --- | --- |
-| 视角左右（`yawOffset`，最大 ±`maxYawOffsetDegrees`） | 1 号底座主转，5 号腕旋转和 6 号顶端少量跟随 |
-| 视角上下（`pitchOffset`，最大 ±`maxPitchOffsetDegrees`） | 2 号肩部反向、3 号肘部同向、4 号腕俯仰做补偿 |
-| W/S（`reachOffset`，最大 ±`maxReachOffset`） | 2 号肩部前伸、3 号肘部反向弯、4 号腕俯仰补偿 |
-| A/D（`turnOffset`，最大 ±`maxTurnOffset`） | 1 号底座转，6 号顶端少量跟随 |
+| 视角左右（`yawOffset`，最大 ±`maxYawOffsetDegrees`） | 1 号底座主转，5 号腕旋转少量跟随 |
+| 视角上下（`pitchOffset`，最大 ±`maxPitchOffsetDegrees`） | **4 号腕俯仰主控**，2 号肩、3 号肘少量辅助抬升 |
+| W/S（`reachOffset`，最大 ±`maxReachOffset`） | 2/3/4 一起做“前伸 + 抬升”，由 `reachLiftGain` 控制抬多少 |
+| A/D（`turnOffset`，最大 ±`maxTurnOffset`） | 1 号底座左右转 |
 
-- 肩和肘方向相反、腕做部分补偿，避免整条手臂折死。
-- 所有关节用同一个 `poseStepCounts` 限速，一起平滑移动，不会单个关节突然甩过去。
-- 视角偏移到上限后就停住，玩家继续转视角不会让底座/腕无限转。
+- 4 号是上下视角的主关节：`wristPitch += pitchCounts × wristPitchDirection`。
+- 2/3 只做 0.35 / 0.25 的辅助，避免整条手臂一起大幅折。
+- W/S 不再只把肩往前送：`lift = reachOffset × reachLiftGain`，肩、肘、腕都叠加抬升分量。
+- 所有关节用同一个 `poseStepCounts` 限速，一起平滑移动。
 - 每个关节都夹在软件限位内；到限位只夹住。
 
 ### 安全保护
 
-- 开始前读取六个关节位置；任一关节超出软件限位、或初始角度不在限位内，**拒绝启动**。
+- 开始前读取五个控制关节位置；任一关节超出软件限位、或初始角度不在限位内，**拒绝启动**。
 - 如果当前位置离初始角度超过 `homingMaxTravel`，**拒绝自动回位**，要求先手动摆近，避免大范围扫动。
 - 回位超时、任意关节堵转、连续 2 秒读不到位置，都会停止控制。
 - 任意关节目标差 15 counts 以上且连续 2 秒实际几乎不动 → 判定堵转并停止。
@@ -182,14 +184,14 @@ SCS 系列是**半双工串行总线**，不是普通 PWM 舵机：
 
 ### ⚠️ 第一次使用前必须做
 
-1. **先不要用模组转满行程。** 用 Feetech 调试工具或手动方式确认 1–6 号每个关节能转到哪里，记下安全位置。
-2. 把 `minPosition` / `maxPosition` 设成 6 号顶端的范围；把 `motionMinPosition` / `motionMaxPosition` 设成 1–5 号的通用范围。各留 10–20 counts。
-3. 把 `homePositions` 设成每个关节的安全初始角度（默认全 512）。六个值都要在对应限位内。
-4. 第一次用 `speed: 300`、`gain: 0.5`、`poseStepCounts: 2`、`homingStepCounts: 2`、`motionStepCounts: 2`，手放在电源开关上。若把回位步长改成 `1`，把 `homingTimeoutTicks` 加到 `400`。
+1. **先不要用模组转满行程。** 用 Feetech 调试工具或手动方式确认 **1–5 号**每个关节能转到哪里，记下安全位置；6 号夹子不用管。
+2. 把 `motionMinPosition` / `motionMaxPosition` 设成 1–5 号的通用安全范围，各留 10–20 counts。`minPosition` / `maxPosition` 是旧 6 号字段，1.3 起不再使用。
+3. 把 `homePositions` 的前五个值设成每个关节的安全初始角度（索引 5 的 6 号值不参与控制）。
+4. 第一次用 `speed: 300`、`gain: 0.5`、`poseStepCounts: 2`、`homingStepCounts: 2`、`motionStepCounts: 2`，手放在电源开关上。
 5. 先观察回位动作；如果某个关节方向反了或往障碍物转，立即断电并调整方向/初始角度。
 6. 出现异响、卡顿、舵机发热或顶住限位，**立即断电**。软件保护不能替代硬件限位/急停。
 
-> **校准方法**：关闭对应舵机扭矩，手动把关节转到左、右机械极限，用 Feetech 调试工具或 `FTServo_Python` 的 `scan_scs225_positions.py` 读出 `L` / `R`；6 号设 `minPosition = L + 15`、`maxPosition = R - 15`；1–5 号取安全范围交集设 `motionMinPosition` / `motionMaxPosition`，再把 `homePositions` 设在这些范围内。不要直接把 `0` / `1023` 填进去。
+> **校准方法**：关闭对应舵机扭矩，手动把关节转到左、右机械极限，用 Feetech 调试工具或 `FTServo_Python` 的 `scan_scs225_positions.py` 读出 `L` / `R`；1–5 号取安全范围交集设 `motionMinPosition` / `motionMaxPosition`，再把 `homePositions` 前五位设在这些范围内。不要直接把 `0` / `1023` 填进去。
 
 ---
 
@@ -207,7 +209,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 
 ```json
 {
-  "configVersion": 3,
+  "configVersion": 4,
   "port": "AUTO",
   "baudRate": 1000000,
   "servoId": 6,
@@ -239,6 +241,8 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
   "maxReachOffset": 150,
   "maxTurnOffset": 80,
   "poseStepCounts": 4,
+  "reachLiftGain": 0.6,
+  "wristPitchDirection": 1,
   "homePositions": [512, 512, 512, 512, 512, 512],
   "homingEnabled": true,
   "homingStepCounts": 2,
@@ -254,36 +258,38 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 | `configVersion` | 内部配置版本，不要改；旧版会自动迁移。 |
 | `port` | `"AUTO"` 自动扫描所有串口；也可写 `"COM5"`、`"/dev/ttyUSB0"`。 |
 | `baudRate` | SCS225 默认 `1000000`。 |
-| `servoId` | 顶端舵机 ID，默认 `6`。 |
+| `servoId` | 6 号夹子 ID；1.3 起**不控制夹子**，仅保留字段兼容旧配置。 |
 | `requireCtrl` | `true` 时必须 Ctrl+G；改成 `false` 后单按 G 也能切换。 |
 | `gain` | 整臂姿态灵敏度，默认 `1.0`；太大就 `0.5`。 |
 | `invert` | 视角左右方向反了改 `true`。 |
 | `pitchInvert` | 视角上下方向反了改 `true`。 |
-| `minPosition` / `maxPosition` | 6 号顶端舵机软件限位，默认 `200`–`823`，必须按实际行程改。 |
+| `minPosition` / `maxPosition` | 旧 6 号夹子限位；1.3 起**不再使用**，保留兼容。 |
 | `speed` | 30–3000，越小越慢越稳；默认 `500`，第一次建议 `300`–`500`。**不要填 0**：SCS 协议里 0 往往表示最大速度。 |
 | `deadband` | 目标变化小于该值不发指令，抑制抖动。 |
 | `sendIntervalMs` | 发送间隔，默认 50ms（20Hz）。 |
 | `maxViewJumpDegrees` | 单 tick 视角突变阈值，默认 `45`；超过就停止控制。 |
-| `enableTorque` | 所有关节位置确认安全后，自动写扭矩使能 `1`；设为 `false` 时也会自动禁用回位（`homingEnabled` 变 `false`）。 |
-| `showActionBar` | 是否显示物品栏上方的六关节位置提示。 |
+| `enableTorque` | 1–5 号位置确认安全后，自动写扭矩使能 `1`；**不会给 6 号夹子使能扭矩**。设为 `false` 时也会自动禁用回位。 |
+| `showActionBar` | 是否显示物品栏上方的五关节位置提示。 |
 | `baseServoId` | 底座 ID，默认 `1`；填 `0` 禁用。 |
 | `extendServoId` | 肩部 ID，默认 `2`；填 `0` 禁用。 |
 | `elbowServoId` | 肘部 ID，默认 `3`；填 `0` 禁用。 |
-| `wristPitchServoId` | 腕俯仰 ID，默认 `4`；填 `0` 禁用。 |
+| `wristPitchServoId` | 腕俯仰 ID，默认 `4`；填 `0` 禁用。**上下视角的主关节**。 |
 | `wristRollServoId` | 腕旋转 ID，默认 `5`；填 `0` 禁用。 |
 | `motionMinPosition` / `motionMaxPosition` | 1–5 号关节的通用安全限位，默认 `200`–`823`。 |
 | `motionStepCounts` | W/S/A/D 每 tick 改变多少 counts 偏移，默认 `3`。 |
 | `baseDirection` | A/D 转向方向 `±1`；反了改 `-1`。 |
-| `extendDirection` | W/S 伸展方向 `±1`；反了改 `-1`。 |
-| `elbowDirection` | 肘部俯仰方向 `±1`；默认 `1`（与肩反向）。 |
+| `extendDirection` | W/S 伸展/抬升方向 `±1`；反了改 `-1`。 |
+| `elbowDirection` | 肘部俯仰/抬升方向 `±1`；默认 `1`。 |
 | `maxYawOffsetDegrees` | 视角左右累计上限，默认 `90°`；到上限后底座不再继续转。 |
 | `maxPitchOffsetDegrees` | 视角上下累计上限，默认 `45°`。 |
 | `maxReachOffset` | W/S 伸展偏移上限，默认 `150` counts。 |
 | `maxTurnOffset` | A/D 转向偏移上限，默认 `80` counts。 |
 | `poseStepCounts` | 每个 tick 所有关节最多移动多少 counts，默认 `4`；越小越慢越稳。 |
-| `homePositions` | 1–6 号舵机的初始角度，数组索引 0 = ID1，索引 5 = ID6。默认全 `512`。 |
+| `reachLiftGain` | W/S 的抬升比例，默认 `0.6`；越大越往上抬，`0` 表示纯前伸。 |
+| `wristPitchDirection` | 4 号腕俯仰随上下视角的方向 `±1`；反了改 `-1`。 |
+| `homePositions` | 1–6 号数组；索引 0–4 对应 1–5 号，索引 5 的 6 号值**不参与控制**。默认全 `512`。 |
 | `homingEnabled` | `true` 时开始控制先回初始角度；`false` 时用当前姿态作为整臂中心。 |
-| `homingStepCounts` | 回位时每 tick 移动多少 counts，默认 `2`；第一次建议 `1`。 |
+| `homingStepCounts` | 回位时每 tick 移动多少 counts，默认 `2`。 |
 | `homingTolerance` | 距初始角度多少 counts 内算到位，默认 `10`。 |
 | `homingMaxTravel` | 当前位置离初始角度超过该值就拒绝自动回位，默认 `260`。 |
 | `homingTimeoutTicks` | 回位超时，默认 `200` tick（10 秒）；如果 `homingStepCounts` 改成 `1`，建议同时加到 `400`。 |
@@ -291,7 +297,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 
 修改配置后**重启游戏**生效。
 
-> 从旧版升级时，配置会自动迁移到 `configVersion: 3`：旧版 `0–1023`/`speed: 800` 会收到 `200–823`/`500`，旧的肘部禁用（`0`）会改成 `3`，并补上 4/5 号腕部和 `homePositions`。迁移后仍要按实际机械臂重新校准。
+> 从旧版升级时，配置会自动迁移到 `configVersion: 4`：旧版 `0–1023`/`speed: 800` 会收到 `200–823`/`500`，旧的肘部禁用（`0`）会改成 `3`；1.3 起 6 号夹子退出控制，4 号成为上下视角主控，并新增 `reachLiftGain` / `wristPitchDirection`。迁移后仍要按实际机械臂重新校准。
 
 ---
 
@@ -309,7 +315,7 @@ D:\Minecraft\.minecraft\versions\26.1-Fabric 0.19.3\config\scs225_arm.json
 
 1. 舵机电源是否上电（SCS225 一般 6–8.4V，电流要够）。
 2. 转接板与舵机是否共地。
-3. 舵机 ID 是否真的是 6（以及启用的 1–5 号）；用调试工具扫描在线 ID。
+3. 舵机 ID 是否真的是 1–5 号；6 号夹子不参与控制，不需要检查。
 4. 波特率是否被改过（配置 `baudRate` 与舵机一致）。
 5. 总线 A/B 或 TX/RX 是否接反。
 6. 是否有其他程序占着串口（FD.exe、串口助手、Python 脚本等）。
@@ -445,7 +451,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 产物：
 
 ```text
-build/libs/scs225_arm-1.2.0+26.1.jar
+build/libs/scs225_arm-1.3.0+26.1.jar
 ```
 
 ---
@@ -481,10 +487,10 @@ SCS225 控制表（所有 ID 通用）：
 
 ### 多关节整臂控制
 
-- 启动时依次读取 1–6 号（启用的）舵机当前位置；任一读不到、超出限位、初始角度不在限位内、或离初始角度太远，都会拒绝启动。
-- 回位：六个关节按 `homingStepCounts` 同时朝 `homePositions` 移动，到位后才开放视角控制。
-- 视角左右 `yawOffset` 映射到底座 1、腕旋转 5、顶端 6；视角上下 `pitchOffset` 映射到肩 2、肘 3、腕俯仰 4。
-- W/S 改变 `reachOffset`，叠加到肩/肘/腕；A/D 改变 `turnOffset`，叠加到底座/顶端。
+- 启动时只读取 **1–5 号**（启用的）舵机当前位置；6 号夹子不读、不写、不使能扭矩。
+- 回位：五个关节按 `homingStepCounts` 同时朝 `homePositions[0..4]` 移动，到位后才开放视角控制。
+- 视角左右 `yawOffset` 映射到底座 1、腕旋转 5；视角上下 `pitchOffset` 以 4 号腕俯仰为主，2/3 少量辅助。
+- W/S 改变 `reachOffset`，并通过 `reachLiftGain` 给肩/肘/腕叠加抬升；A/D 改变 `turnOffset`，叠加到底座。
 - 所有关节的目标位置都经过 `ControlMath.approach()` 限速，并夹在各自 `min/max` 内。
 - 所有关节共用同一条半双工总线；后台线程每 50ms 把有变化的目标位置逐个写入，单个写包约 1ms。
 - 每个关节有独立的目标位置/上次发送位置/堵转计数；任意关节判定堵转或连续读不到位置，停止全部控制。
@@ -501,9 +507,10 @@ SCS225 控制表（所有 ID 通用）：
 ## 9. 安全提示
 
 - 第一次一定用低速度、小角度测试。
-- 设置合理的 `minPosition` / `maxPosition`（6 号顶端）和 `motionMinPosition` / `motionMaxPosition`（1–5 号），不要依赖舵机内部限位。
-- `homePositions` 必须落在各关节安全范围内；第一次回位时手放在电源开关上。
+- 设置合理的 `motionMinPosition` / `motionMaxPosition`（1–5 号），不要依赖舵机内部限位。`minPosition` / `maxPosition` 是旧 6 号字段，1.3 起不再使用。
+- `homePositions` 前五位必须落在各关节安全范围内；第一次回位时手放在电源开关上。
 - 长按 W/A/S/D 或一直转视角会让姿态偏移到上限；到上限后只夹住，但请养成短按、观察后再继续的习惯。
+- 6 号夹子不参与控制，不会因为本模组动作；如需夹取请用原来的夹子控制方式。
 - 机械臂动作时远离人手和线缆。
 - 舵机堵转会发热/过流，测试时不要长时间顶住限位。
 - 本项目按“现状”提供，硬件损坏风险由使用者自行承担。

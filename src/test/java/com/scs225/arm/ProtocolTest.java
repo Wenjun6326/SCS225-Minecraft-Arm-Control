@@ -89,7 +89,7 @@ public final class ProtocolTest {
         check(200, old.minPosition);
         check(823, old.maxPosition);
         check(500, old.speed);
-        check(3, old.configVersion);
+        check(4, old.configVersion);
 
         // 限位跨度太小时，围绕中心扩到至少 20 counts，而不是重置成满行程。
         ArmConfig narrow = new ArmConfig();
@@ -131,7 +131,16 @@ public final class ProtocolTest {
         check(3, v2.elbowServoId);
         check(1, v2.elbowDirection);
         check(3, v2.motionStepCounts);
-        check(3, v2.configVersion);
+        check(4, v2.configVersion);
+
+        // 1.3：6 号夹子退出控制，连接用 1 号底座；4 号有独立方向。
+        ArmConfig arm13 = new ArmConfig();
+        check(1, arm13.primaryServoId());
+        checkDouble(0.6, arm13.reachLiftGain);
+        check(1, arm13.wristPitchDirection);
+        arm13.wristPitchDirection = 0;
+        arm13.validate();
+        check(1, arm13.wristPitchDirection);
 
         // 扭矩关闭时不会执行回位，配置层直接禁用 homing，避免 10 秒超时。
         ArmConfig noTorque = new ArmConfig();
